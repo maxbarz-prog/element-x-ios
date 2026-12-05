@@ -1,8 +1,8 @@
 settings:
   APP_DISPLAY_NAME: Freeway
   PRODUCTION_APP_NAME: Freeway
-  APP_GROUP_IDENTIFIER: group.app.freeway
-  BASE_BUNDLE_IDENTIFIER: app.freeway.ios
+  APP_GROUP_IDENTIFIER: group.com.freewaychat
+  BASE_BUNDLE_IDENTIFIER: com.freewaychat.ios
   ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: "colors/accent-color"
   DEVELOPMENT_TEAM: 7J4U792NQT
   IS_NIGHTLY_BUILD: false
