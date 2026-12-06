@@ -1,2 +1,7 @@
 "freeway_onboarding_title" = "Freeway";
 "freeway_onboarding_message" = "تحدّث بلغتك.";
+"freeway_onboarding_continue_with_apple" = "المتابعة باستخدام Apple";
+"freeway_onboarding_continue_with_google" = "المتابعة باستخدام Google";
+"freeway_onboarding_continue_with_phone" = "المتابعة برقم الهاتف";
+"freeway_onboarding_sign_in_with_password" = "تسجيل الدخول بكلمة مرور";
+"freeway_onboarding_phone_unavailable" = "تسجيل الدخول برقم الهاتف سيتوفر قريبًا.";

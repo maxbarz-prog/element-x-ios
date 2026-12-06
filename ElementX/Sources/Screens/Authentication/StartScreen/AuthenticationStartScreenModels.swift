@@ -78,6 +78,13 @@ struct AuthenticationStartScreenViewStateBindings {
 
 enum AuthenticationStartScreenAlertType {
     case genericError
+    case phoneSignInUnavailable
+}
+
+/// The third-party accounts offered on the start screen.
+enum AuthenticationStartScreenSignInProvider {
+    case apple
+    case google
 }
 
 enum AuthenticationStartScreenViewAction {
@@ -88,6 +95,8 @@ enum AuthenticationStartScreenViewAction {
     
     case loginWithQR
     case login
+    case loginWithProvider(AuthenticationStartScreenSignInProvider)
+    case loginWithPhone
     case register
     
     case continueWithClassic(ClassicAppAccount)

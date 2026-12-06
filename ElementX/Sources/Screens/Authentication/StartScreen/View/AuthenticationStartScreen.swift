@@ -114,26 +114,27 @@ struct AuthenticationStartScreen: View {
     /// The main action buttons.
     var buttons: some View {
         VStack(spacing: 16) {
-            if context.viewState.showQRCodeLoginButton {
-                Button { context.send(viewAction: .loginWithQR) } label: {
-                    Label(L10n.screenOnboardingSignInWithQrCode, icon: \.qrCode)
-                }
-                .buttonStyle(.compound(.primary))
-                .accessibilityIdentifier(A11yIdentifiers.authenticationStartScreen.signInWithQr)
-            }
-            
-            Button { context.send(viewAction: .login) } label: {
-                Text(context.viewState.loginButtonTitle)
+            Button { context.send(viewAction: .loginWithProvider(.apple)) } label: {
+                Label(FreewayL10n.onboardingContinueWithApple, systemImage: "apple.logo")
             }
             .buttonStyle(.compound(.primary))
-            .accessibilityIdentifier(A11yIdentifiers.authenticationStartScreen.signIn)
             
-            if context.viewState.showCreateAccountButton {
-                Button { context.send(viewAction: .register) } label: {
-                    Text(L10n.screenCreateAccountTitle)
-                }
-                .buttonStyle(.compound(.tertiary))
+            Button { context.send(viewAction: .loginWithProvider(.google)) } label: {
+                Label(FreewayL10n.onboardingContinueWithGoogle, systemImage: "g.circle.fill")
             }
+            .buttonStyle(.compound(.secondary))
+            
+            Button { context.send(viewAction: .loginWithPhone) } label: {
+                Label(FreewayL10n.onboardingContinueWithPhone, systemImage: "phone.fill")
+            }
+            .buttonStyle(.compound(.secondary))
+            
+            // Username and password, for accounts that don't use Apple or Google.
+            Button { context.send(viewAction: .login) } label: {
+                Text(FreewayL10n.onboardingSignInWithPassword)
+            }
+            .buttonStyle(.compound(.tertiary))
+            .accessibilityIdentifier(A11yIdentifiers.authenticationStartScreen.signIn)
             
             if context.viewState.mode != .addAccount {
                 versionText

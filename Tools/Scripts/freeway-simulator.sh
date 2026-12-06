@@ -173,6 +173,8 @@ launch_on_two_simulators() {
     for device_id in "$first_id" "$second_id"; do
         xcrun simctl boot "$device_id" 2>/dev/null
         xcrun simctl bootstatus "$device_id" -b >/dev/null || fail "simulator $device_id did not start."
+        # Remove the previous copy so every run starts signed out, on the start screen.
+        xcrun simctl uninstall "$device_id" "$bundle_id" 2>/dev/null
         xcrun simctl install "$device_id" "$app_path" || fail "could not install the app on simulator $device_id."
         xcrun simctl launch "$device_id" "$bundle_id" || fail "could not launch the app on simulator $device_id."
     done

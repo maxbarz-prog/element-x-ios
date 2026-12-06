@@ -1,2 +1,7 @@
 "freeway_onboarding_title" = "Freeway";
 "freeway_onboarding_message" = "Chat in je eigen taal.";
+"freeway_onboarding_continue_with_apple" = "Ga verder met Apple";
+"freeway_onboarding_continue_with_google" = "Ga verder met Google";
+"freeway_onboarding_continue_with_phone" = "Ga verder met telefoonnummer";
+"freeway_onboarding_sign_in_with_password" = "Log in met wachtwoord";
+"freeway_onboarding_phone_unavailable" = "Inloggen met telefoonnummer komt binnenkort.";

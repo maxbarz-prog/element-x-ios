@@ -16,4 +16,29 @@ nonisolated enum FreewayL10n {
     static var onboardingMessage: String {
         L10n.tr("Freeway", "freeway_onboarding_message")
     }
+    
+    /// Continue with Apple
+    static var onboardingContinueWithApple: String {
+        L10n.tr("Freeway", "freeway_onboarding_continue_with_apple")
+    }
+    
+    /// Continue with Google
+    static var onboardingContinueWithGoogle: String {
+        L10n.tr("Freeway", "freeway_onboarding_continue_with_google")
+    }
+    
+    /// Continue with phone number
+    static var onboardingContinueWithPhone: String {
+        L10n.tr("Freeway", "freeway_onboarding_continue_with_phone")
+    }
+    
+    /// Sign in with a password
+    static var onboardingSignInWithPassword: String {
+        L10n.tr("Freeway", "freeway_onboarding_sign_in_with_password")
+    }
+    
+    /// Phone number sign-in is coming soon.
+    static var onboardingPhoneUnavailable: String {
+        L10n.tr("Freeway", "freeway_onboarding_phone_unavailable")
+    }
 }

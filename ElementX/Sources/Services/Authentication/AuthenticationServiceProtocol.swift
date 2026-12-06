@@ -91,12 +91,15 @@ struct OAuthAuthorizationDataProxy: Hashable {
     let underlyingData: OAuthAuthorizationData
     /// The homeserver that the authorisation is for.
     let homeserver: String
+    /// The server-side identity provider to go straight to, skipping the server's provider chooser.
+    var identityProviderID: String?
     
     var url: URL {
         guard let url = URL(string: underlyingData.loginUrl()) else {
             fatalError("OAuth login URL hasn't been validated.")
         }
-        return url
+        guard let identityProviderID else { return url }
+        return url.appending(queryItems: [URLQueryItem(name: "idp_id", value: identityProviderID)])
     }
 }
 

@@ -1,2 +1,7 @@
 "freeway_onboarding_title" = "Freeway";
 "freeway_onboarding_message" = "用你自己的语言聊天。";
+"freeway_onboarding_continue_with_apple" = "通过 Apple 继续";
+"freeway_onboarding_continue_with_google" = "通过 Google 继续";
+"freeway_onboarding_continue_with_phone" = "通过手机号继续";
+"freeway_onboarding_sign_in_with_password" = "使用密码登录";
+"freeway_onboarding_phone_unavailable" = "手机号登录即将推出。";

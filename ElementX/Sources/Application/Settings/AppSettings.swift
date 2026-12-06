@@ -207,6 +207,12 @@ final nonisolated class AppSettings: @unchecked Sendable {
     /// because it starts with the reversed host of the client URI.
     // An HTTPS redirect needs an apple-app-site-association file on freewaychat.com listing the signed app; switch back once that exists.
     private(set) nonisolated(unsafe) var oAuthRedirectURL: URL! = URL(string: "\(InfoPlistReader.main.bundleIdentifier):/oauth")
+    /// The server-side identity provider ID (its OAuth client ID on the server) used by "Continue with Apple".
+    /// While `nil`, the button opens the server's sign-in page instead of going straight to Apple.
+    let appleIdentityProviderID: String? = nil
+    /// The server-side identity provider ID (its OAuth client ID on the server) used by "Continue with Google".
+    /// While `nil`, the button opens the server's sign-in page instead of going straight to Google.
+    let googleIdentityProviderID: String? = nil
     /// A path that is appended to `websiteURL` to form the OAuth `clientURI`. MAS uses `clientURI` as the identifier for a specific app, allowing us to
     /// distinguish the various clients we have for Android, iOS and Web from each other.
     /// Intentionally a distinct property so it can be easily overridden without having to manipulate the website URL.

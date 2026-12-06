@@ -1,2 +1,7 @@
 "freeway_onboarding_title" = "Freeway";
 "freeway_onboarding_message" = "Chatta nella tua lingua.";
+"freeway_onboarding_continue_with_apple" = "Continua con Apple";
+"freeway_onboarding_continue_with_google" = "Continua con Google";
+"freeway_onboarding_continue_with_phone" = "Continua con il numero di telefono";
+"freeway_onboarding_sign_in_with_password" = "Accedi con password";
+"freeway_onboarding_phone_unavailable" = "L'accesso con numero di telefono arriverà presto.";

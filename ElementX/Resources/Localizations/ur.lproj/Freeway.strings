@@ -1,2 +1,7 @@
 "freeway_onboarding_title" = "Freeway";
 "freeway_onboarding_message" = "اپنی زبان میں بات کریں۔";
+"freeway_onboarding_continue_with_apple" = "Apple کے ساتھ جاری رکھیں";
+"freeway_onboarding_continue_with_google" = "Google کے ساتھ جاری رکھیں";
+"freeway_onboarding_continue_with_phone" = "فون نمبر کے ساتھ جاری رکھیں";
+"freeway_onboarding_sign_in_with_password" = "پاس ورڈ سے سائن ان کریں";
+"freeway_onboarding_phone_unavailable" = "فون نمبر سے سائن ان جلد آ رہا ہے۔";

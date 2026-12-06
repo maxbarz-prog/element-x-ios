@@ -1,2 +1,7 @@
 "freeway_onboarding_title" = "Freeway";
 "freeway_onboarding_message" = "自分の言語でチャットしよう。";
+"freeway_onboarding_continue_with_apple" = "Appleで続ける";
+"freeway_onboarding_continue_with_google" = "Googleで続ける";
+"freeway_onboarding_continue_with_phone" = "電話番号で続ける";
+"freeway_onboarding_sign_in_with_password" = "パスワードでサインイン";
+"freeway_onboarding_phone_unavailable" = "電話番号でのサインインは近日対応予定です。";

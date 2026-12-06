@@ -18,6 +18,8 @@ class AuthenticationStartScreenViewModel: AuthenticationStartScreenViewModelType
     private let userIndicatorController: UserIndicatorControllerProtocol
     
     private let canReportProblem: Bool
+    private let appleIdentityProviderID: String?
+    private let googleIdentityProviderID: String?
     
     private var actionsSubject: PassthroughSubject<AuthenticationStartScreenViewModelAction, Never> = .init()
     
@@ -38,6 +40,8 @@ class AuthenticationStartScreenViewModel: AuthenticationStartScreenViewModelType
         self.appMediator = appMediator
         self.userIndicatorController = userIndicatorController
         canReportProblem = appSettings.bundledBugReportRageshakeConfiguration.isEnabled
+        appleIdentityProviderID = appSettings.appleIdentityProviderID
+        googleIdentityProviderID = appSettings.googleIdentityProviderID
         
         let isQRCodeScanningSupported = !ProcessInfo.processInfo.isiOSAppOnMac
         
@@ -109,6 +113,16 @@ class AuthenticationStartScreenViewModel: AuthenticationStartScreenViewModelType
             actionsSubject.send(.loginWithQR)
         case .login:
             Task { await login() }
+        case .loginWithProvider(let provider):
+            let identityProviderID = switch provider {
+            case .apple: appleIdentityProviderID
+            case .google: googleIdentityProviderID
+            }
+            Task { await login(identityProviderID: identityProviderID) }
+        case .loginWithPhone:
+            state.bindings.alertInfo = AlertInfo(id: .phoneSignInUnavailable,
+                                                 title: FreewayL10n.onboardingContinueWithPhone,
+                                                 message: FreewayL10n.onboardingPhoneUnavailable)
         case .register:
             actionsSubject.send(.register)
             
@@ -128,7 +142,7 @@ class AuthenticationStartScreenViewModel: AuthenticationStartScreenViewModelType
     
     // MARK: - Private
     
-    private func login(classicAppAccount: ClassicAppAccount? = nil) async {
+    private func login(classicAppAccount: ClassicAppAccount? = nil, identityProviderID: String? = nil) async {
         if let classicAppAccount {
             if classicAppAccount.state.availableSecrets == .requiresBackup {
                 state.bindings.showClassicAppBackupInstructions = true
@@ -138,13 +152,16 @@ class AuthenticationStartScreenViewModel: AuthenticationStartScreenViewModelType
                                     fallbackHomeserverURL: classicAppAccount.homeserverURL)
             }
         } else if let serverNameOrBaseURL = state.serverNameOrBaseURL {
-            await loginDirectly(using: serverNameOrBaseURL, loginHint: provisioningParameters?.loginHint)
+            await loginDirectly(using: serverNameOrBaseURL, loginHint: provisioningParameters?.loginHint, identityProviderID: identityProviderID)
         } else {
             actionsSubject.send(.login) // No need to configure anything here, continue the flow.
         }
     }
     
-    private func loginDirectly(using serverNameOrBaseURL: String, loginHint: String? = nil, fallbackHomeserverURL: URL? = nil) async {
+    private func loginDirectly(using serverNameOrBaseURL: String,
+                               loginHint: String? = nil,
+                               fallbackHomeserverURL: URL? = nil,
+                               identityProviderID: String? = nil) async {
         startLoading()
         defer { stopLoading() }
         
@@ -172,7 +189,8 @@ class AuthenticationStartScreenViewModel: AuthenticationStartScreenViewModelType
         }
         
         switch await authenticationService.urlForOAuthLogin(loginHint: loginHint) {
-        case .success(let oAuthData):
+        case .success(var oAuthData):
+            oAuthData.identityProviderID = identityProviderID
             actionsSubject.send(.loginDirectlyWithOAuth(data: oAuthData, window: window))
         case .failure:
             displayError()
