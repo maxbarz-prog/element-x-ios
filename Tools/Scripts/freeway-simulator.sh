@@ -1,0 +1,156 @@
+#!/bin/bash
+#
+# Downloads the Freeway iOS app, builds it for the iPhone simulator and
+# launches it on two simulated iPhones. Written for the stock macOS bash (3.2).
+#
+# Usage: bash freeway-simulator.sh
+
+REPO_URL="https://github.com/maxbarz-prog/element-x-ios.git"
+BRANCH="freeway"
+WORK_DIR="$HOME/freeway-ios"
+BUILD_LOG="$HOME/Downloads/build.log"
+SETUP_LOG="$HOME/Downloads/setup.log"
+ERRORS_FILE="$HOME/Downloads/build-errors.txt"
+
+# Homebrew is not on the PATH of a fresh non-login shell.
+PATH="/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:$PATH"
+export PATH
+
+main() {
+    check_requirements
+    download_source
+    setup_project
+    build_app
+    launch_on_two_simulators
+}
+
+say() {
+    printf '\n==> %s\n' "$1"
+}
+
+fail() {
+    printf '\nSTOPPED: %s\n' "$1" >&2
+    exit 1
+}
+
+check_requirements() {
+    say "Checking Xcode, Homebrew and git"
+    missing=0
+
+    if ! xcodebuild -version >/dev/null 2>&1; then
+        echo "MISSING Xcode. Fix: install Xcode from the Mac App Store, open it once, then run: sudo xcode-select -s /Applications/Xcode.app"
+        missing=1
+    fi
+    if ! command -v brew >/dev/null 2>&1; then
+        echo "MISSING Homebrew. Fix: install it with the one-line command shown at https://brew.sh"
+        missing=1
+    fi
+    if ! command -v git >/dev/null 2>&1; then
+        echo "MISSING git. Fix: run: xcode-select --install"
+        missing=1
+    fi
+
+    if [ "$missing" -ne 0 ]; then
+        fail "install the missing tools above, then run this script again."
+    fi
+    xcodebuild -version | head -n 1
+}
+
+download_source() {
+    say "Downloading the $BRANCH branch into $WORK_DIR"
+    # The repository keeps test screenshots in Git LFS; the app does not need them.
+    GIT_LFS_SKIP_SMUDGE=1
+    export GIT_LFS_SKIP_SMUDGE
+
+    if [ -d "$WORK_DIR/.git" ]; then
+        existing_url=$(git -C "$WORK_DIR" config --get remote.origin.url)
+        if [ "$existing_url" != "$REPO_URL" ]; then
+            fail "$WORK_DIR exists but is a different project. Move it away and run again."
+        fi
+        # Reuse the folder so the previous build's cache makes this one faster.
+        git -C "$WORK_DIR" fetch --depth 1 origin "$BRANCH" || fail "could not download the latest code."
+        git -C "$WORK_DIR" checkout -q -B "$BRANCH" FETCH_HEAD || fail "could not switch to the latest code."
+        git -C "$WORK_DIR" reset -q --hard FETCH_HEAD || fail "could not reset to the latest code."
+    elif [ -e "$WORK_DIR" ]; then
+        fail "$WORK_DIR exists but is not a download made by this script. Move it away and run again."
+    else
+        git clone --depth 1 --branch "$BRANCH" "$REPO_URL" "$WORK_DIR" || fail "could not download the code."
+    fi
+
+    cd "$WORK_DIR" || fail "could not open $WORK_DIR."
+    echo "Code version: $(git log -1 --format='%h %s')"
+}
+
+setup_project() {
+    say "Installing build tools and generating the Xcode project (log: $SETUP_LOG)"
+    if ! swift run tools setup-project >"$SETUP_LOG" 2>&1; then
+        tail -n 30 "$SETUP_LOG"
+        fail "project setup failed. Send back $SETUP_LOG"
+    fi
+}
+
+build_app() {
+    say "Building for the simulator. The first build can take 15 to 40 minutes (log: $BUILD_LOG)"
+    rm -f "$BUILD_LOG" "$ERRORS_FILE"
+
+    script -q "$BUILD_LOG" xcodebuild \
+        -project ElementX.xcodeproj \
+        -scheme ElementX \
+        -configuration Debug \
+        -destination 'generic/platform=iOS Simulator' \
+        -derivedDataPath build \
+        -skipPackagePluginValidation \
+        -skipMacroValidation \
+        ARCHS="$(uname -m)" \
+        ONLY_ACTIVE_ARCH=NO \
+        build >/dev/null
+
+    if ! grep -q "BUILD SUCCEEDED" "$BUILD_LOG"; then
+        grep -n -A 4 -E "error:|fatal error|BUILD FAILED|The following build commands failed" "$BUILD_LOG" >"$ERRORS_FILE"
+        if [ ! -s "$ERRORS_FILE" ]; then
+            tail -n 60 "$BUILD_LOG" >"$ERRORS_FILE"
+        fi
+        echo
+        head -n 40 "$ERRORS_FILE"
+        fail "the build failed. Send back $ERRORS_FILE"
+    fi
+    echo "Build succeeded."
+}
+
+launch_on_two_simulators() {
+    products="$WORK_DIR/build/Build/Products/Debug-iphonesimulator"
+    app_path=$(find "$products" -maxdepth 1 -name '*.app' | head -n 1)
+    if [ -z "$app_path" ]; then
+        fail "the build finished but no app was found in $products."
+    fi
+    bundle_id=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app_path/Info.plist")
+    if [ -z "$bundle_id" ]; then
+        fail "could not read the app identifier from $app_path."
+    fi
+
+    # Lines look like: "    iPhone 17 (A1B2C3D4-....) (Shutdown)"
+    device_ids=$(xcrun simctl list devices available \
+        | grep 'iPhone' \
+        | sed -E 's/.*\(([0-9A-Fa-f-]{36})\).*/\1/' \
+        | grep -E '^[0-9A-Fa-f-]{36}$' \
+        | head -n 2)
+    first_id=$(echo "$device_ids" | sed -n 1p)
+    second_id=$(echo "$device_ids" | sed -n 2p)
+    if [ -z "$first_id" ] || [ -z "$second_id" ]; then
+        fail "fewer than two iPhone simulators are installed. Fix: Xcode > Settings > Components, add an iOS simulator."
+    fi
+
+    say "Starting two simulated iPhones"
+    open -a Simulator
+    for device_id in "$first_id" "$second_id"; do
+        xcrun simctl boot "$device_id" 2>/dev/null
+        xcrun simctl bootstatus "$device_id" -b >/dev/null || fail "simulator $device_id did not start."
+        xcrun simctl install "$device_id" "$app_path" || fail "could not install the app on simulator $device_id."
+        xcrun simctl launch "$device_id" "$bundle_id" || fail "could not launch the app on simulator $device_id."
+    done
+
+    say "Done. Freeway is running on two simulated iPhones."
+    echo "Sign in to freewaychat.com with a different test account on each."
+}
+
+main
