@@ -134,7 +134,7 @@ final nonisolated class AppSettings: @unchecked Sendable {
     /// match the last part of the user ID. For example `example.com` and not `https://matrix.example.com`.
     private(set) var accountProviders: [AccountProvider] = [.managed(serverName: "freewaychat.com", baseURL: "https://chat.freewaychat.com")]
     /// Whether or not the user is allowed to manually enter their own account provider or must select from one of `defaultAccountProviders`.
-    private(set) var allowOtherAccountProviders = true
+    private(set) var allowOtherAccountProviders = false
     /// Whether the components surrounding the app brand/logo should be hidden or not
     private(set) var hideBrandChrome = false
     
