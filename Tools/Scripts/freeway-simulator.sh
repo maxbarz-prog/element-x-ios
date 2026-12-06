@@ -4,6 +4,9 @@
 # launches it on two simulated iPhones. Written for the stock macOS bash (3.2).
 #
 # Usage: bash freeway-simulator.sh
+#
+# Run from inside an unzipped copy of the source (Tools/Scripts), it builds that
+# copy. Run on its own, it downloads the source first.
 
 REPO_URL="https://github.com/maxbarz-prog/element-x-ios.git"
 BRANCH="freeway"
@@ -12,13 +15,19 @@ BUILD_LOG="$HOME/Downloads/build.log"
 SETUP_LOG="$HOME/Downloads/setup.log"
 ERRORS_FILE="$HOME/Downloads/build-errors.txt"
 
+SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
+
 # Homebrew is not on the PATH of a fresh non-login shell.
 PATH="/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:$PATH"
 export PATH
 
 main() {
     check_requirements
-    download_source
+    if [ -f "$SCRIPT_DIR/../../project.yml" ]; then
+        use_local_source
+    else
+        download_source
+    fi
     setup_project
     build_app
     launch_on_two_simulators
@@ -79,6 +88,17 @@ download_source() {
 
     cd "$WORK_DIR" || fail "could not open $WORK_DIR."
     echo "Code version: $(git log -1 --format='%h %s')"
+}
+
+# Used when the script is run from inside an unzipped copy of the source.
+use_local_source() {
+    WORK_DIR=$(cd "$SCRIPT_DIR/../.." && pwd)
+    say "Using the source code in $WORK_DIR"
+    cd "$WORK_DIR" || fail "could not open $WORK_DIR."
+    # The project setup configures git hooks, which needs a git folder to exist.
+    if [ ! -d .git ]; then
+        git init -q . || fail "could not prepare the folder."
+    fi
 }
 
 setup_project() {
