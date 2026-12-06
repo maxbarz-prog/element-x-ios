@@ -203,9 +203,10 @@ final nonisolated class AppSettings: @unchecked Sendable {
     
     /// Any pre-defined static client registrations for OAuth issuers.
     let oAuthStaticRegistrations: [URL: String] = ["https://id.thirdroom.io/realms/thirdroom": "elementx"]
-    /// The redirect URL used for OAuth. For the normal case we don't actually need the bundle ID as the web authentication session handles the redirect internally.
-    /// However in the case where MAS sends the user to an external app, we need to make sure that the system will open the correct variant of the app (e.g. Nightly).
-    private(set) nonisolated(unsafe) var oAuthRedirectURL: URL! = URL(string: "https://freewaychat.com/oauth/ios/\(InfoPlistReader.main.bundleIdentifier)")
+    /// The redirect URL used for OAuth. A private-use scheme based on the bundle ID, which the server accepts
+    /// because it starts with the reversed host of the client URI.
+    // An HTTPS redirect needs an apple-app-site-association file on freewaychat.com listing the signed app; switch back once that exists.
+    private(set) nonisolated(unsafe) var oAuthRedirectURL: URL! = URL(string: "\(InfoPlistReader.main.bundleIdentifier):/oauth")
     /// A path that is appended to `websiteURL` to form the OAuth `clientURI`. MAS uses `clientURI` as the identifier for a specific app, allowing us to
     /// distinguish the various clients we have for Android, iOS and Web from each other.
     /// Intentionally a distinct property so it can be easily overridden without having to manipulate the website URL.
