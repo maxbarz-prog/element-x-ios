@@ -137,6 +137,12 @@ build_app() {
     echo "Build succeeded."
 }
 
+# Xcode 27 replaced Simulator.app with Device Hub.
+open_simulator_app() {
+    open -a DeviceHub 2>/dev/null || open -a Simulator 2>/dev/null \
+        || echo "Could not open the simulator window. Open it from Xcode > Open Developer Tool."
+}
+
 launch_on_two_simulators() {
     products="$WORK_DIR/build/Build/Products/Debug-iphonesimulator"
     app_path=$(find "$products" -maxdepth 1 -name '*.app' | head -n 1)
@@ -161,7 +167,7 @@ launch_on_two_simulators() {
     fi
 
     say "Starting two simulated iPhones"
-    open -a Simulator
+    open_simulator_app
     for device_id in "$first_id" "$second_id"; do
         xcrun simctl boot "$device_id" 2>/dev/null
         xcrun simctl bootstatus "$device_id" -b >/dev/null || fail "simulator $device_id did not start."
