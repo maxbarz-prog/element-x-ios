@@ -14,6 +14,8 @@ WORK_DIR="$HOME/freeway-ios"
 BUILD_LOG="$HOME/Downloads/build.log"
 SETUP_LOG="$HOME/Downloads/setup.log"
 ERRORS_FILE="$HOME/Downloads/build-errors.txt"
+# Kept outside the source folder so a freshly unzipped copy reuses the previous build.
+BUILD_DIR="$HOME/freeway-ios-build"
 
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
 
@@ -118,7 +120,7 @@ build_app() {
         -scheme ElementX \
         -configuration Debug \
         -destination 'generic/platform=iOS Simulator' \
-        -derivedDataPath build \
+        -derivedDataPath "$BUILD_DIR" \
         -skipPackagePluginValidation \
         -skipMacroValidation \
         ARCHS="$(uname -m)" \
@@ -144,7 +146,7 @@ open_simulator_app() {
 }
 
 launch_on_two_simulators() {
-    products="$WORK_DIR/build/Build/Products/Debug-iphonesimulator"
+    products="$BUILD_DIR/Build/Products/Debug-iphonesimulator"
     app_path=$(find "$products" -maxdepth 1 -name '*.app' | head -n 1)
     if [ -z "$app_path" ]; then
         fail "the build finished but no app was found in $products."
