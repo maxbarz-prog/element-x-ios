@@ -64,7 +64,7 @@ class OAuthAuthenticationPresenter: NSObject {
                 continuation.resume(returning: Response(url: url, isExternal: false, error: error))
             }
             
-            session.prefersEphemeralWebBrowserSession = false
+            session.prefersEphemeralWebBrowserSession = true
             session.presentationContextProvider = self
             session.additionalHeaderFields = [
                 "X-Element-User-Agent": UserAgentBuilder.makeASCIIUserAgent()
