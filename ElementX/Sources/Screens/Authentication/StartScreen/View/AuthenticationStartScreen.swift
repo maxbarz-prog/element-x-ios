@@ -89,12 +89,12 @@ struct AuthenticationStartScreen: View {
                 
                 if !context.viewState.hideBrandChrome {
                     VStack(spacing: 8) {
-                        Text(UntranslatedL10n.screenOnboardingFreewayTitle)
+                        Text(FreewayL10n.onboardingTitle)
                             .font(.compound.headingLGBold)
                             .foregroundColor(.compound.textPrimary)
                             .multilineTextAlignment(.center)
                             .accessibilityAddTraits(.isHeader)
-                        Text(UntranslatedL10n.screenOnboardingFreewayMessage)
+                        Text(FreewayL10n.onboardingMessage)
                             .font(.compound.bodyLG)
                             .foregroundColor(.compound.textPrimary)
                             .multilineTextAlignment(.center)

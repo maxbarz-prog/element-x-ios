@@ -46,7 +46,7 @@ struct AuthenticationClassicAppAccountView: View {
         VStack(spacing: 8) {
             AuthenticationStartLogo(size: 54, hideBrandChrome: false, isOnGradient: false)
             
-            Text(UntranslatedL10n.screenOnboardingFreewayTitle)
+            Text(FreewayL10n.onboardingTitle)
                 .font(.compound.headingMDBold)
                 .foregroundStyle(.compound.textPrimary)
                 .multilineTextAlignment(.center)
