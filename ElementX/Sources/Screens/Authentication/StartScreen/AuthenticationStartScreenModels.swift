@@ -15,11 +15,22 @@ enum AuthenticationStartScreenViewModelAction: Equatable {
     
     case loginDirectlyWithOAuth(data: OAuthAuthorizationDataProxy, window: UIWindow)
     case loginDirectlyWithPassword(loginHint: String?)
+    /// The user signed in on this screen, without visiting any other.
+    case signedIn(AuthenticationStartScreenSignedInSession)
     
     case cancelAddingAccount
     
     case reportProblem
     case developerOptions
+}
+
+/// Wraps a new session so the action enum can stay `Equatable`.
+struct AuthenticationStartScreenSignedInSession: Equatable {
+    let userSession: UserSessionProtocol
+    
+    static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.userSession.clientProxy.userID == rhs.userSession.clientProxy.userID
+    }
 }
 
 struct AuthenticationStartScreenViewState: BindableState {

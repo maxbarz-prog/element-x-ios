@@ -20,6 +20,7 @@ class AuthenticationStartScreenViewModel: AuthenticationStartScreenViewModelType
     private let canReportProblem: Bool
     private let appleIdentityProviderID: String?
     private let googleIdentityProviderID: String?
+    private let appleSignIn = FreewayAppleSignIn()
     
     /// The server lookup started as soon as the screen appears, so tapping a sign-in button doesn't wait for it.
     private var preconfigurationTask: Task<Result<Void, AuthenticationServiceError>, Never>?
@@ -122,6 +123,8 @@ class AuthenticationStartScreenViewModel: AuthenticationStartScreenViewModelType
             actionsSubject.send(.loginWithQR)
         case .login:
             Task { await login() }
+        case .loginWithProvider(.apple):
+            Task { await loginWithApple() }
         case .loginWithProvider(let provider):
             let identityProviderID = switch provider {
             case .apple: appleIdentityProviderID
@@ -173,6 +176,36 @@ class AuthenticationStartScreenViewModel: AuthenticationStartScreenViewModelType
         } else {
             actionsSubject.send(.login) // No need to configure anything here, continue the flow.
         }
+    }
+    
+    /// Signs in with the system Apple sheet and the Freeway sign-in service, with no web page.
+    private func loginWithApple() async {
+        guard let serverNameOrBaseURL = state.serverNameOrBaseURL, let window = state.window else {
+            displayError()
+            return
+        }
+        
+        // `nil` means the user cancelled the sheet, so there is nothing to report.
+        guard let credential = await appleSignIn.signIn(presentedIn: window) else { return }
+        
+        startLoading()
+        defer { stopLoading() }
+        
+        guard case .success = await configure(for: serverNameOrBaseURL),
+              let loginToken = await FreewaySignInClient.loginToken(provider: "apple", identityToken: credential.identityToken),
+              case .success(let userSession) = await authenticationService.login(jwt: loginToken,
+                                                                                 initialDeviceName: UIDevice.current.initialDeviceName,
+                                                                                 deviceID: nil) else {
+            displayError()
+            return
+        }
+        
+        if let displayName = credential.displayName {
+            // Apple only shares the name on first sign-in, which is exactly when the account needs one.
+            _ = await userSession.clientProxy.setUserDisplayName(displayName)
+        }
+        
+        actionsSubject.send(.signedIn(.init(userSession: userSession)))
     }
     
     /// Shows the in-app username and password form, skipping the server's web sign-in page.

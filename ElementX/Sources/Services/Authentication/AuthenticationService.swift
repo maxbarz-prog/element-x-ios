@@ -153,6 +153,17 @@ class AuthenticationService: AuthenticationServiceProtocol {
         }
     }
     
+    func login(jwt: String, initialDeviceName: String?, deviceID: String?) async -> Result<UserSessionProtocol, AuthenticationServiceError> {
+        guard let client else { return .failure(.failedLoggingIn) }
+        do {
+            try await client.customLoginWithJwt(jwt: jwt, initialDeviceName: initialDeviceName, deviceId: deviceID)
+            return await userSession(for: client)
+        } catch {
+            MXLog.error("Failed logging in with a sign-in service token: \(error)")
+            return .failure(.failedLoggingIn)
+        }
+    }
+    
     func login(username: String, password: String, initialDeviceName: String?, deviceID: String?) async -> Result<UserSessionProtocol, AuthenticationServiceError> {
         guard let client else { return .failure(.failedLoggingIn) }
         do {

@@ -121,6 +121,8 @@ targets:
       path: ElementX.entitlements
       properties:
         aps-environment: development
+        com.apple.developer.applesignin:
+        - Default
         com.apple.developer.associated-domains:
         - applinks:element.io
         - applinks:app.element.io
