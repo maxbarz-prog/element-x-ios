@@ -65,6 +65,7 @@ class UserSessionStore: UserSessionStoreProtocol {
         
         switch await restorePreviousLogin(credentials, userSettings: userSettings) {
         case .success(let clientProxy):
+            FreewayTranslator.shared.accessToken = credentials.restorationToken.session.accessToken
             return await .success(buildUserSessionWithClient(clientProxy, userSettings: userSettings))
         case .failure(let error):
             MXLog.error("Failed restoring login with error: \(error)")
@@ -96,6 +97,7 @@ class UserSessionStore: UserSessionStoreProtocol {
                                                    forUsername: userID)
             
             MXLog.info("Set up session for user \(userID) at: \(sessionDirectories)")
+            FreewayTranslator.shared.accessToken = session.accessToken
             
             return await .success(buildUserSessionWithClient(clientProxy, userSettings: userSettings))
         } catch {

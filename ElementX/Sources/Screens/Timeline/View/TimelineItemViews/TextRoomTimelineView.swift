@@ -18,15 +18,34 @@ struct TextRoomTimelineView: View, TextBasedRoomTimelineViewProtocol {
     
     @State private var linkMetadata: OrderedDictionary<URL, LinkMetadataProviderItem>
     
+    @AppStorage(FreewayTranslationSettings.languageKey) private var storedLanguage = FreewayTranslationSettings.automaticLanguage
+    @AppStorage(FreewayTranslationSettings.engineKey) private var engine = FreewayTranslationEngine.llm.rawValue
+    @State private var translation: FreewayTranslation?
+    @State private var showsOriginal = false
+    
     init(timelineItem: TextRoomTimelineItem, linkMetadata: OrderedDictionary<URL, LinkMetadataProviderItem> = [:]) {
         self.timelineItem = timelineItem
         self.linkMetadata = linkMetadata
     }
     
+    /// The translation to show in place of the message, if there is one and the user hasn't asked for the original.
+    private var shownTranslation: FreewayTranslation? {
+        guard let translation, !translation.isSameLanguage, !showsOriginal else { return nil }
+        return translation
+    }
+    
+    private var targetLanguage: String {
+        FreewayTranslationSettings.targetLanguage(stored: storedLanguage)
+    }
+    
     var body: some View {
         TimelineStyler(timelineItem: timelineItem) {
             VStack(alignment: .leading, spacing: 8) {
-                if let attributedString = timelineItem.content.formattedBody {
+                if let shownTranslation {
+                    FormattedBodyText(text: shownTranslation.text,
+                                      trailingReservedSize: timelineItem.trailingReservedSize,
+                                      boostFontSize: timelineItem.shouldBoost)
+                } else if let attributedString = timelineItem.content.formattedBody {
                     FormattedBodyText(attributedString: attributedString,
                                       trailingReservedSize: timelineItem.trailingReservedSize,
                                       boostFontSize: timelineItem.shouldBoost)
@@ -34,6 +53,17 @@ struct TextRoomTimelineView: View, TextBasedRoomTimelineViewProtocol {
                     FormattedBodyText(text: timelineItem.body,
                                       trailingReservedSize: timelineItem.trailingReservedSize,
                                       boostFontSize: timelineItem.shouldBoost)
+                }
+                
+                if let translation, !translation.isSameLanguage {
+                    Button(showsOriginal ? FreewayL10n.translationShowTranslation : FreewayL10n.translationShowOriginal) {
+                        showsOriginal.toggle()
+                    }
+                    .buttonStyle(.plain)
+                    .font(.compound.bodyXS)
+                    .foregroundStyle(.compound.textSecondary)
+                    // Leaves the bubble's bottom corner free for the timestamp.
+                    .padding(.bottom, 16)
                 }
                 
                 if (context?.viewState.linkPreviewsMode ?? .off) != .off, !linkMetadata.keys.isEmpty {
@@ -51,6 +81,13 @@ struct TextRoomTimelineView: View, TextBasedRoomTimelineViewProtocol {
         }
         // Fetches again once the room's encryption state is known and its mode changes.
         .task(id: context?.viewState.linkPreviewsMode) { await fetchLinkPreviews() }
+        .task(id: "\(targetLanguage)|\(engine)|\(timelineItem.body)") { await loadTranslation() }
+    }
+    
+    private func loadTranslation() async {
+        // The user's own messages are already in a language they read.
+        guard !timelineItem.isOutgoing else { return }
+        translation = await FreewayTranslator.shared.translate(timelineItem.body, into: targetLanguage, engine: engine)
     }
     
     private func fetchLinkPreviews() async {

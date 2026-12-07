@@ -13,6 +13,9 @@ import SwiftUI
 struct SettingsScreen: View {
     @Bindable var context: SettingsScreenViewModel.Context
     
+    @AppStorage(FreewayTranslationSettings.languageKey) private var translationLanguage = FreewayTranslationSettings.automaticLanguage
+    @AppStorage(FreewayTranslationSettings.engineKey) private var translationEngine = FreewayTranslationEngine.llm.rawValue
+    
     var body: some View {
         Form {
             userSection
@@ -20,6 +23,8 @@ struct SettingsScreen: View {
             if context.viewState.showSwitchAccountsSection {
                 switchAccountsSection
             }
+            
+            translationSection
             
             accountSettingsSection
             
@@ -149,6 +154,28 @@ struct SettingsScreen: View {
                         })
             }
         }
+    }
+    
+    private var translationSection: some View {
+        Section {
+            ListRow(label: .default(title: FreewayL10n.translationLanguage,
+                                    icon: \.public),
+                    kind: .picker(selection: $translationLanguage,
+                                  items: translationLanguageItems))
+            
+            ListRow(label: .default(title: FreewayL10n.translationEngine,
+                                    icon: \.chat),
+                    kind: .picker(selection: $translationEngine,
+                                  items: FreewayTranslationEngine.allCases.map { (title: $0.name, tag: $0.rawValue) }))
+        } header: {
+            Text(FreewayL10n.translationTitle)
+                .compoundListSectionHeader()
+        }
+    }
+    
+    private var translationLanguageItems: [(title: String, tag: String)] {
+        [(title: FreewayL10n.translationLanguageAutomatic, tag: FreewayTranslationSettings.automaticLanguage)]
+            + FreewayTranslationSettings.languages.map { (title: FreewayTranslationSettings.name(for: $0), tag: $0) }
     }
     
     private var appSettingsSection: some View {

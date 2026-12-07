@@ -6,3 +6,11 @@
 "freeway_onboarding_sign_in_with_password" = "パスワードでサインイン";
 "freeway_onboarding_phone_unavailable" = "電話番号でのサインインは近日対応予定です。";
 "freeway_start_chat_new_group" = "新しいグループ";
+"freeway_translation_title" = "翻訳";
+"freeway_translation_language" = "メッセージの表示言語";
+"freeway_translation_language_automatic" = "端末の言語";
+"freeway_translation_engine" = "翻訳スタイル";
+"freeway_translation_engine_natural" = "自然";
+"freeway_translation_engine_standard" = "標準";
+"freeway_translation_show_original" = "原文を表示";
+"freeway_translation_show_translation" = "翻訳を表示";

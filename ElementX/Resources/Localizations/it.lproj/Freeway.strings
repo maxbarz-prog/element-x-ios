@@ -6,3 +6,11 @@
 "freeway_onboarding_sign_in_with_password" = "Accedi con password";
 "freeway_onboarding_phone_unavailable" = "L'accesso con numero di telefono arriverà presto.";
 "freeway_start_chat_new_group" = "Nuovo gruppo";
+"freeway_translation_title" = "Traduzione";
+"freeway_translation_language" = "Leggi i messaggi in";
+"freeway_translation_language_automatic" = "Lingua del telefono";
+"freeway_translation_engine" = "Stile di traduzione";
+"freeway_translation_engine_natural" = "Naturale";
+"freeway_translation_engine_standard" = "Standard";
+"freeway_translation_show_original" = "Mostra originale";
+"freeway_translation_show_translation" = "Mostra traduzione";

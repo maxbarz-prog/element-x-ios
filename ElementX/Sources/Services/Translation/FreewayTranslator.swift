@@ -1,0 +1,149 @@
+//
+// SPDX-License-Identifier: AGPL-3.0-only
+// Please see LICENSE files in the repository root for full details.
+//
+
+import Foundation
+
+/// A message as the reader should see it.
+nonisolated struct FreewayTranslation: Equatable {
+    let text: String
+    /// The message was already in the reader's language, so it is shown as written.
+    let isSameLanguage: Bool
+}
+
+/// Which engine the translation service should use.
+enum FreewayTranslationEngine: String, CaseIterable {
+    case llm
+    case standard
+    
+    var name: String {
+        switch self {
+        case .llm: FreewayL10n.translationEngineNatural
+        case .standard: FreewayL10n.translationEngineStandard
+        }
+    }
+}
+
+/// The user's translation preferences, stored in `UserDefaults` so views can bind to them with `@AppStorage`.
+nonisolated enum FreewayTranslationSettings {
+    static let languageKey = "freewayTranslationLanguage"
+    static let engineKey = "freewayTranslationEngine"
+    
+    /// Stored when the user wants messages in their phone's language.
+    static let automaticLanguage = ""
+    
+    /// The languages offered in settings, as BCP-47 codes.
+    static let languages = ["en", "zh-Hans", "zh-Hant", "th", "ru", "ar", "es", "fr", "de", "pt", "id", "ja", "ko",
+                            "tr", "vi", "it", "uk", "fa", "ur", "hi", "bn", "ms", "fil", "pl", "nl"]
+    
+    static var deviceLanguage: String {
+        Locale.preferredLanguages.first ?? "en"
+    }
+    
+    static func targetLanguage(stored: String) -> String {
+        stored == automaticLanguage ? deviceLanguage : stored
+    }
+    
+    /// A language's name written in that language, e.g. `ไทย`.
+    static func name(for language: String) -> String {
+        Locale(identifier: language).localizedString(forIdentifier: language)?.localizedCapitalized ?? language
+    }
+}
+
+/// Translates incoming messages through the Freeway translation service and remembers the results.
+final class FreewayTranslator {
+    static let shared = FreewayTranslator()
+    
+    /// The signed-in user's access token, which the service checks against the chat server.
+    var accessToken: String?
+    
+    private nonisolated struct Key: Hashable {
+        let text: String
+        let language: String
+        let engine: String
+    }
+    
+    private nonisolated struct RequestBody: Encodable {
+        let text: String
+        let target: String
+        let engine: String
+    }
+    
+    private nonisolated struct ResponseBody: Decodable {
+        let translation: String
+        let sameLanguage: Bool?
+        
+        enum CodingKeys: String, CodingKey {
+            case translation
+            case sameLanguage = "same_language"
+        }
+    }
+    
+    private static let serviceURL = URL(string: "https://chat.freewaychat.com/translate/v1/translate")
+    private static let maximumLength = 4000
+    private static let retryDelayAfterFailure: TimeInterval = 30
+    
+    private var cache = [Key: FreewayTranslation]()
+    private var inFlight = [Key: Task<FreewayTranslation?, Never>]()
+    private var lastFailure: Date?
+    
+    /// A translation fetched earlier, available without waiting.
+    func cachedTranslation(of text: String, into language: String, engine: String) -> FreewayTranslation? {
+        cache[Key(text: text, language: language, engine: engine)]
+    }
+    
+    /// Returns `nil` when the message doesn't need translating or the service can't be reached; the caller then shows the original.
+    func translate(_ text: String, into language: String, engine: String) async -> FreewayTranslation? {
+        guard Self.isTranslatable(text) else { return nil }
+        
+        let key = Key(text: text, language: language, engine: engine)
+        if let cached = cache[key] { return cached }
+        if let running = inFlight[key] { return await running.value }
+        
+        // After a failure, messages are shown untranslated for a while instead of each one waiting on a dead service.
+        if let lastFailure, Date.now.timeIntervalSince(lastFailure) < Self.retryDelayAfterFailure { return nil }
+        
+        let task = Task { await request(key) }
+        inFlight[key] = task
+        let translation = await task.value
+        inFlight[key] = nil
+        
+        if let translation {
+            cache[key] = translation
+        } else {
+            lastFailure = .now
+        }
+        return translation
+    }
+    
+    // MARK: - Private
+    
+    private static func isTranslatable(_ text: String) -> Bool {
+        text.count <= maximumLength && text.contains(where: \.isLetter)
+    }
+    
+    private func request(_ key: Key) async -> FreewayTranslation? {
+        guard let url = Self.serviceURL, let accessToken else { return nil }
+        
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.timeoutInterval = 20
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
+        
+        do {
+            request.httpBody = try JSONEncoder().encode(RequestBody(text: key.text, target: key.language, engine: key.engine))
+            let (data, response) = try await URLSession.shared.data(for: request)
+            guard (response as? HTTPURLResponse)?.statusCode == 200 else {
+                MXLog.error("Translation service returned an error.")
+                return nil
+            }
+            let body = try JSONDecoder().decode(ResponseBody.self, from: data)
+            return FreewayTranslation(text: body.translation, isSameLanguage: body.sameLanguage ?? false)
+        } catch {
+            MXLog.error("Translation request failed: \(error)")
+            return nil
+        }
+    }
+}

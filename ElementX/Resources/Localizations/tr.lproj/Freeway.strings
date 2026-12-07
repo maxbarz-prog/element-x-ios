@@ -6,3 +6,11 @@
 "freeway_onboarding_sign_in_with_password" = "Parolayla giriş yap";
 "freeway_onboarding_phone_unavailable" = "Telefon numarasıyla giriş yakında geliyor.";
 "freeway_start_chat_new_group" = "Yeni grup";
+"freeway_translation_title" = "Çeviri";
+"freeway_translation_language" = "Mesajları şu dilde oku";
+"freeway_translation_language_automatic" = "Telefon dili";
+"freeway_translation_engine" = "Çeviri tarzı";
+"freeway_translation_engine_natural" = "Doğal";
+"freeway_translation_engine_standard" = "Standart";
+"freeway_translation_show_original" = "Orijinali göster";
+"freeway_translation_show_translation" = "Çeviriyi göster";

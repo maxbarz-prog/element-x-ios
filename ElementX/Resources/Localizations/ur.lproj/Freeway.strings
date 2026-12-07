@@ -6,3 +6,11 @@
 "freeway_onboarding_sign_in_with_password" = "پاس ورڈ سے سائن ان کریں";
 "freeway_onboarding_phone_unavailable" = "فون نمبر سے سائن ان جلد آ رہا ہے۔";
 "freeway_start_chat_new_group" = "نیا گروپ";
+"freeway_translation_title" = "ترجمہ";
+"freeway_translation_language" = "پیغامات پڑھیں";
+"freeway_translation_language_automatic" = "فون کی زبان";
+"freeway_translation_engine" = "ترجمے کا انداز";
+"freeway_translation_engine_natural" = "قدرتی";
+"freeway_translation_engine_standard" = "معیاری";
+"freeway_translation_show_original" = "اصل دکھائیں";
+"freeway_translation_show_translation" = "ترجمہ دکھائیں";

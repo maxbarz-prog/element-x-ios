@@ -6,3 +6,11 @@
 "freeway_onboarding_sign_in_with_password" = "تسجيل الدخول بكلمة مرور";
 "freeway_onboarding_phone_unavailable" = "تسجيل الدخول برقم الهاتف سيتوفر قريبًا.";
 "freeway_start_chat_new_group" = "مجموعة جديدة";
+"freeway_translation_title" = "الترجمة";
+"freeway_translation_language" = "قراءة الرسائل بـ";
+"freeway_translation_language_automatic" = "لغة الهاتف";
+"freeway_translation_engine" = "أسلوب الترجمة";
+"freeway_translation_engine_natural" = "طبيعي";
+"freeway_translation_engine_standard" = "قياسي";
+"freeway_translation_show_original" = "عرض الأصل";
+"freeway_translation_show_translation" = "عرض الترجمة";

@@ -6,3 +6,11 @@
 "freeway_onboarding_sign_in_with_password" = "Đăng nhập bằng mật khẩu";
 "freeway_onboarding_phone_unavailable" = "Đăng nhập bằng số điện thoại sắp ra mắt.";
 "freeway_start_chat_new_group" = "Nhóm mới";
+"freeway_translation_title" = "Dịch";
+"freeway_translation_language" = "Đọc tin nhắn bằng";
+"freeway_translation_language_automatic" = "Ngôn ngữ điện thoại";
+"freeway_translation_engine" = "Kiểu dịch";
+"freeway_translation_engine_natural" = "Tự nhiên";
+"freeway_translation_engine_standard" = "Tiêu chuẩn";
+"freeway_translation_show_original" = "Xem bản gốc";
+"freeway_translation_show_translation" = "Xem bản dịch";

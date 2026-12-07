@@ -6,3 +6,11 @@
 "freeway_onboarding_sign_in_with_password" = "ورود با گذرواژه";
 "freeway_onboarding_phone_unavailable" = "ورود با شماره تلفن به‌زودی فعال می‌شود.";
 "freeway_start_chat_new_group" = "گروه جدید";
+"freeway_translation_title" = "ترجمه";
+"freeway_translation_language" = "خواندن پیام‌ها به";
+"freeway_translation_language_automatic" = "زبان تلفن";
+"freeway_translation_engine" = "سبک ترجمه";
+"freeway_translation_engine_natural" = "طبیعی";
+"freeway_translation_engine_standard" = "استاندارد";
+"freeway_translation_show_original" = "نمایش متن اصلی";
+"freeway_translation_show_translation" = "نمایش ترجمه";

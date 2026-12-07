@@ -37,6 +37,46 @@ nonisolated enum FreewayL10n {
         L10n.tr("Freeway", "freeway_onboarding_sign_in_with_password")
     }
     
+    /// Translation
+    static var translationTitle: String {
+        L10n.tr("Freeway", "freeway_translation_title")
+    }
+    
+    /// Read messages in
+    static var translationLanguage: String {
+        L10n.tr("Freeway", "freeway_translation_language")
+    }
+    
+    /// Phone language
+    static var translationLanguageAutomatic: String {
+        L10n.tr("Freeway", "freeway_translation_language_automatic")
+    }
+    
+    /// Translation style
+    static var translationEngine: String {
+        L10n.tr("Freeway", "freeway_translation_engine")
+    }
+    
+    /// Natural
+    static var translationEngineNatural: String {
+        L10n.tr("Freeway", "freeway_translation_engine_natural")
+    }
+    
+    /// Standard
+    static var translationEngineStandard: String {
+        L10n.tr("Freeway", "freeway_translation_engine_standard")
+    }
+    
+    /// Show original
+    static var translationShowOriginal: String {
+        L10n.tr("Freeway", "freeway_translation_show_original")
+    }
+    
+    /// Show translation
+    static var translationShowTranslation: String {
+        L10n.tr("Freeway", "freeway_translation_show_translation")
+    }
+    
     /// New group
     static var startChatNewGroup: String {
         L10n.tr("Freeway", "freeway_start_chat_new_group")
