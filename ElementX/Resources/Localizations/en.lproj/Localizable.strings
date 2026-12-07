@@ -279,7 +279,7 @@
 "common_header_rooms" = "Rooms";
 "common_image" = "Image";
 "common_in_reply_to" = "In reply to %1$@";
-"common_invite_unknown_profile" = "This Matrix ID can't be found, so the invite might not be received.";
+"common_invite_unknown_profile" = "This person can't be found, so the invite might not be received.";
 "common_leaving_room" = "Leaving room";
 "common_leaving_space" = "Leaving space";
 "common_line_copied_to_clipboard" = "Line copied to clipboard";
@@ -495,7 +495,7 @@
 "emoji_picker_category_symbols" = "Symbols";
 "emoji_picker_search_placeholder" = "Search emojis";
 "error_account_already_logged_in_title" = "Duplicate sign-in";
-"error_account_creation_not_possible" = "Your account provider needs to be upgraded to support Matrix Authentication Service and account creation.";
+"error_account_creation_not_possible" = "Account creation isn't available right now.";
 "error_camera_unavailable" = "The camera is not available";
 "error_failed_creating_the_permalink" = "Failed creating the permalink";
 "error_failed_loading_map" = "%1$@ could not load the map. Please try again later.";
@@ -1004,7 +1004,7 @@
 "screen_login_error_refresh_tokens" = "This server is configured to use refresh tokens. These aren't supported when using password based login.";
 "screen_login_error_unsupported_authentication" = "The selected account provider doesn't support password or OAuth login. Please contact your account provider or choose a different one.";
 "screen_login_form_header" = "Enter your details";
-"screen_login_subtitle" = "Matrix is an open network for secure, decentralised communication.";
+"screen_login_subtitle" = "Chat in your own language.";
 "screen_login_title_with_homeserver" = "Sign in to %1$@";
 "screen_manage_authorized_spaces_header" = "Spaces where members can join the room without an invitation.";
 "screen_manage_authorized_spaces_title" = "Manage spaces";
@@ -1091,8 +1091,8 @@
 "screen_notification_settings_sound_custom_fallback" = "Custom";
 "screen_notification_settings_sound_custom_sound_button_title" = "Custom sound...";
 "screen_notification_settings_sound_delete_sound_error_title" = "Error deleting file";
-"screen_notification_settings_sound_element_default" = "Element Default";
-"screen_notification_settings_sound_element_fade" = "Element Fade";
+"screen_notification_settings_sound_element_default" = "Freeway Default";
+"screen_notification_settings_sound_element_fade" = "Freeway Fade";
 "screen_notification_settings_sound_import_sound_error_title" = "Error importing file";
 "screen_notification_settings_sound_preview_sound_error_title" = "Problem previewing alert sound";
 "screen_notification_settings_sound_section_title" = "Sound";
@@ -1422,7 +1422,7 @@
 "screen_room_timeline_add_reaction" = "Add a reaction";
 "screen_room_timeline_beginning_of_room" = "This is the beginning of %1$@.";
 "screen_room_timeline_beginning_of_room_no_name" = "This is the beginning of this conversation.";
-"screen_room_timeline_legacy_call" = "Unsupported call. Ask if the caller can use the new Element X app.";
+"screen_room_timeline_legacy_call" = "Unsupported call.";
 "screen_room_timeline_less_reactions" = "Show less";
 "screen_room_timeline_message_copied" = "Message copied";
 "screen_room_timeline_no_permission_to_post" = "You do not have permission to post to this room";
@@ -1518,7 +1518,7 @@
 "screen_security_and_privacy_title" = "Security & privacy";
 "screen_select_account_permalink_room_subtitle" = "None of your accounts have joined this room yet, choose which one to use.";
 "screen_select_account_permalink_title" = "Select an account to open the link:";
-"screen_server_confirmation_message_login_matrix_dot_org" = "Matrix is an open network for secure, decentralised communication.";
+"screen_server_confirmation_message_login_matrix_dot_org" = "Chat in your own language.";
 "screen_server_confirmation_title_picker_mode" = "Choose account provider";
 "screen_session_verification_compare_emojis_subtitle" = "Confirm that the emojis below match those shown on your other device.";
 "screen_session_verification_compare_emojis_title" = "Compare emojis";
