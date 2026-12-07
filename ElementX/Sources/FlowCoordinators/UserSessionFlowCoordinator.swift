@@ -139,9 +139,9 @@ class UserSessionFlowCoordinator: FlowCoordinatorProtocol {
                                                               navigationStackCoordinator: onboardingStackCoordinator,
                                                               flowParameters: flowParameters)
         
+        // Freeway has no spaces, so the Spaces tab isn't offered.
         var tabs: [NavigationTabCoordinator<HomeTab>.Tab] = [
-            .init(coordinator: chatsSplitCoordinator, details: chatsTabDetails),
-            .init(coordinator: spacesSplitCoordinator, details: spacesTabDetails)
+            .init(coordinator: chatsSplitCoordinator, details: chatsTabDetails)
         ]
         
         if let searchTabNavigationStackCoordinator, let searchTabDetails {
