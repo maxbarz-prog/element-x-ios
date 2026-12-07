@@ -46,7 +46,7 @@ struct AvatarHeaderView<Footer: View>: View {
             subtitle = roomAlias
             status = nil
         } else if room.isDirect, case let .heroes(heroes) = room.avatar, heroes.count == 1 {
-            subtitle = heroes[0].id
+            subtitle = nil
             status = heroes[0].status
         } else {
             subtitle = nil
@@ -76,8 +76,8 @@ struct AvatarHeaderView<Footer: View>: View {
          @ViewBuilder footer: @escaping () -> Footer) {
         let dmRecipientProfile = UserProfile(member: dmRecipient)
         avatarInfo = .room(.heroes([dmRecipientProfile, UserProfile(member: accountOwner)]))
-        title = dmRecipientProfile.displayName ?? dmRecipientProfile.id
-        subtitle = dmRecipientProfile.displayName == nil ? nil : dmRecipientProfile.id
+        title = dmRecipientProfile.displayName ?? dmRecipientProfile.id.userIDLocalpart
+        subtitle = nil
         status = dmRecipientProfile.status
         
         avatarSize = .user(on: .dmDetails)
@@ -111,9 +111,9 @@ struct AvatarHeaderView<Footer: View>: View {
          onAvatarTap: ((URL) -> Void)? = nil,
          @ViewBuilder footer: @escaping () -> Footer) {
         avatarInfo = .user(user)
-        title = user.displayName ?? user.id
+        title = user.displayName ?? user.id.userIDLocalpart
         status = user.status
-        subtitle = user.displayName == nil ? nil : user.id
+        subtitle = nil
         
         self.avatarSize = avatarSize
         self.mediaProvider = mediaProvider

@@ -24,17 +24,11 @@ struct UserProfileListRow: View {
     private var subtitle: String? {
         guard !isUnknownProfile else { return L10n.commonInviteUnknownProfile }
         
-        if let membershipText = membership?.localizedDescription {
-            return membershipText
-        } else if user.displayName != nil {
-            return user.id
-        } else {
-            return nil
-        }
+        return membership?.localizedDescription
     }
     
     var body: some View {
-        ListRow(label: .avatar(title: user.displayName ?? user.id,
+        ListRow(label: .avatar(title: user.displayName ?? user.id.userIDLocalpart,
                                description: subtitle,
                                icon: avatar,
                                role: isUnknownProfile ? .error : nil),

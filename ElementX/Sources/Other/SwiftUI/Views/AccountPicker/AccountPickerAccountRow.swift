@@ -19,14 +19,14 @@ extension AccountPicker {
         }
         
         private var title: String {
-            let name = profile.displayName ?? profile.id
+            let name = profile.displayName ?? profile.id.userIDLocalpart
             guard let emoji = profile.status.displayed?.emoji else { return name }
             return "\(name) \(emoji)"
         }
         
         var body: some View {
             ListRow(label: .avatar(title: title,
-                                   description: profile.displayName != nil ? profile.id : nil,
+                                   description: nil,
                                    icon: LoadableAvatarImage(url: profile.avatarURL,
                                                              name: profile.displayName,
                                                              contentID: profile.id,
