@@ -121,16 +121,18 @@ struct HomeScreenContent: View {
                     RoomListFiltersView(state: $context.filtersState)
                 }
                 
-                Group {
-                    if case let .show(state) = context.viewState.securityBannerMode {
-                        HomeScreenRecoveryKeyConfirmationBanner(state: state, context: context)
-                    } else if context.viewState.shouldShowNewSoundBanner {
-                        HomeScreenNewSoundBanner { context.send(viewAction: .dismissNewSoundBanner) }
-                    } else if context.viewState.shouldShowMultiAccountGestureBanner {
-                        HomeScreenMultiAccountGestureBanner { context.send(viewAction: .dismissMultiAccountGestureBanner) }
+                if context.viewState.shouldShowBanner {
+                    Group {
+                        if case let .show(state) = context.viewState.securityBannerMode {
+                            HomeScreenRecoveryKeyConfirmationBanner(state: state, context: context)
+                        } else if context.viewState.shouldShowNewSoundBanner {
+                            HomeScreenNewSoundBanner { context.send(viewAction: .dismissNewSoundBanner) }
+                        } else if context.viewState.shouldShowMultiAccountGestureBanner {
+                            HomeScreenMultiAccountGestureBanner { context.send(viewAction: .dismissMultiAccountGestureBanner) }
+                        }
                     }
+                    .padding(.horizontal, 16)
                 }
-                .padding(.horizontal, 16)
             }
             .background(Color.compound.bgCanvasDefault)
             .readHeight($topSectionHeight)

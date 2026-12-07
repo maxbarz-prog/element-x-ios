@@ -124,8 +124,8 @@ class OnboardingFlowCoordinator: FlowCoordinatorProtocol {
     // MARK: - Private
     
     private var requiresVerification: Bool {
-        // We want to make sure onboarding finishes but also every time the user becomes unverified (e.g. account reset)
-        !userSettings.account.hasRunIdentityConfirmationOnboarding || userSession.sessionSecurityStatePublisher.value.verificationState == .unverified
+        // Freeway doesn't use end-to-end encryption, so there is no identity to confirm.
+        false
     }
     
     private var requiresAppLockSetup: Bool {
@@ -133,11 +133,13 @@ class OnboardingFlowCoordinator: FlowCoordinatorProtocol {
     }
     
     private var requiresAnalyticsSetup: Bool {
-        analyticsService.shouldShowAnalyticsPrompt
+        // Freeway never asks for analytics consent during onboarding.
+        false
     }
     
     private var requiresNotificationsSetup: Bool {
-        !userSettings.app.hasRunNotificationPermissionsOnboarding
+        // The system permission alert is requested directly when onboarding finishes, without an explainer screen.
+        false
     }
     
     private func configureStateMachine() {
@@ -220,6 +222,7 @@ class OnboardingFlowCoordinator: FlowCoordinatorProtocol {
             case (_, _, .notificationPermissions):
                 presentNotificationPermissionsScreen()
             case (_, _, .finished):
+                requestNotificationPermissionsIfNeeded()
                 isNewLogin = false
                 userSettings.app.hasSignedInBefore = true
                 actionsSubject.send(.dismiss)
@@ -407,6 +410,12 @@ class OnboardingFlowCoordinator: FlowCoordinatorProtocol {
             .store(in: &cancellables)
         
         presentCoordinator(coordinator)
+    }
+    
+    private func requestNotificationPermissionsIfNeeded() {
+        guard !userSettings.app.hasRunNotificationPermissionsOnboarding else { return }
+        userSession.notificationService.requestAuthorization()
+        userSettings.app.hasRunNotificationPermissionsOnboarding = true
     }
     
     private func presentNotificationPermissionsScreen() {

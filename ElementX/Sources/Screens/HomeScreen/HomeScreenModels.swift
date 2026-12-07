@@ -155,7 +155,8 @@ struct HomeScreenViewState: BindableState {
     }
     
     var shouldShowBanner: Bool {
-        securityBannerMode.isShown || shouldShowNewSoundBanner || shouldShowMultiAccountGestureBanner
+        // Freeway keeps the chat list free of recovery, sound and multi-account banners.
+        false
     }
 }
 
