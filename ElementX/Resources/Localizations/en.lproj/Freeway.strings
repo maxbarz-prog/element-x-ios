@@ -5,3 +5,9 @@
 "freeway_onboarding_continue_with_phone" = "Continue with phone number";
 "freeway_onboarding_sign_in_with_password" = "Sign in with a password";
 "freeway_onboarding_phone_unavailable" = "Phone number sign-in is coming soon.";
+"freeway_contact_qr_show_title" = "My QR code";
+"freeway_contact_qr_show_message" = "Let someone scan this code to start chatting with you.";
+"freeway_contact_qr_scan_title" = "Scan QR code";
+"freeway_contact_qr_scan_message" = "Point the camera at someone's Freeway QR code.";
+"freeway_contact_qr_invalid" = "That isn't a Freeway QR code.";
+"freeway_contact_qr_camera_denied" = "Allow camera access in Settings to scan QR codes.";

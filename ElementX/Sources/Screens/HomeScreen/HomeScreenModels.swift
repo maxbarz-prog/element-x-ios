@@ -25,6 +25,7 @@ enum HomeScreenViewModelAction {
     case switchAccount(userID: String)
     case presentFeedbackScreen
     case presentStartChatScreen
+    case presentUserProfile(userID: String)
     case addAccount
 }
 
@@ -37,6 +38,7 @@ enum HomeScreenViewAction {
     case reportRoom(roomIdentifier: String)
     case avatarAction(AvatarSettingsButton.Action)
     case startChat
+    case scannedContact(userID: String)
     case setupRecovery
     case confirmRecoveryKey
     case resetEncryption

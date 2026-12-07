@@ -404,6 +404,8 @@ class ChatsTabFlowCoordinator: FlowCoordinatorProtocol {
                     stateMachine.processEvent(.startEncryptionResetFlow)
                 case .presentStartChatScreen:
                     stateMachine.processEvent(.startStartChatFlow)
+                case .presentUserProfile(let userID):
+                    handleAppRoute(.userProfile(userID: userID), animated: true)
                 case .addAccount:
                     actionsSubject.send(.addAccount)
                 case .presentDeclineAndBlock(let userID, let roomID):

@@ -37,6 +37,36 @@ nonisolated enum FreewayL10n {
         L10n.tr("Freeway", "freeway_onboarding_sign_in_with_password")
     }
     
+    /// My QR code
+    static var contactQRCodeShowTitle: String {
+        L10n.tr("Freeway", "freeway_contact_qr_show_title")
+    }
+    
+    /// Let someone scan this code to start chatting with you.
+    static var contactQRCodeShowMessage: String {
+        L10n.tr("Freeway", "freeway_contact_qr_show_message")
+    }
+    
+    /// Scan QR code
+    static var contactQRCodeScanTitle: String {
+        L10n.tr("Freeway", "freeway_contact_qr_scan_title")
+    }
+    
+    /// Point the camera at someone's Freeway QR code.
+    static var contactQRCodeScanMessage: String {
+        L10n.tr("Freeway", "freeway_contact_qr_scan_message")
+    }
+    
+    /// That isn't a Freeway QR code.
+    static var contactQRCodeInvalid: String {
+        L10n.tr("Freeway", "freeway_contact_qr_invalid")
+    }
+    
+    /// Allow camera access in Settings to scan QR codes.
+    static var contactQRCodeCameraDenied: String {
+        L10n.tr("Freeway", "freeway_contact_qr_camera_denied")
+    }
+    
     /// Phone number sign-in is coming soon.
     static var onboardingPhoneUnavailable: String {
         L10n.tr("Freeway", "freeway_onboarding_phone_unavailable")

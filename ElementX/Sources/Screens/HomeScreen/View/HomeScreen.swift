@@ -17,6 +17,8 @@ struct HomeScreen: View {
     @ObservedObject var context: HomeScreenViewModel.Context
     
     @State private var scrollViewAdapter = ScrollViewAdapter()
+    @State private var isShowingMyQRCode = false
+    @State private var isShowingQRCodeScanner = false
     
     @Namespace private var navigationTransitionNamespace
     private enum NavigationTransitionSourceID {
@@ -45,6 +47,14 @@ struct HomeScreen: View {
             .sheet(isPresented: $context.isPresentingMultiAccountAnnouncement) {
                 MultiAccountAnnouncementView(context: context)
                     .onAppear { context.send(viewAction: .multiAccountAnnouncementAppeared) }
+            }
+            .sheet(isPresented: $isShowingMyQRCode) {
+                FreewayMyQRCodeView(userProfile: context.viewState.userProfile)
+            }
+            .sheet(isPresented: $isShowingQRCodeScanner) {
+                FreewayScanQRCodeView { userID in
+                    context.send(viewAction: .scannedContact(userID: userID))
+                }
             }
             .onAppear { context.send(viewAction: .screenAppeared) }
     }
@@ -77,6 +87,20 @@ struct HomeScreen: View {
             }
         }
         .backportSharedBackgroundVisibility(.hidden)
+        
+        ToolbarItem(placement: .primaryAction) {
+            Button { isShowingMyQRCode = true } label: {
+                Image(systemName: "qrcode")
+            }
+            .accessibilityLabel(FreewayL10n.contactQRCodeShowTitle)
+        }
+        
+        ToolbarItem(placement: .primaryAction) {
+            Button { isShowingQRCodeScanner = true } label: {
+                Image(systemName: "camera")
+            }
+            .accessibilityLabel(FreewayL10n.contactQRCodeScanTitle)
+        }
         
         ToolbarItem(placement: .primaryAction) {
             if #available(iOS 26, *) {
