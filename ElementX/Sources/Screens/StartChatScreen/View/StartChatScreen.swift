@@ -51,9 +51,7 @@ struct StartChatScreen: View {
     @ViewBuilder
     private var mainContent: some View {
         createRoomSection
-        roomDirectorySearch
         inviteFriendsSection
-        joinRoomByAddressSection
         usersSection
     }
     
@@ -89,7 +87,7 @@ struct StartChatScreen: View {
     
     private var createRoomSection: some View {
         Section {
-            ListRow(label: .default(title: L10n.screenCreateRoomActionCreateRoom,
+            ListRow(label: .default(title: FreewayL10n.startChatNewGroup,
                                     icon: \.plus),
                     kind: .navigationLink { context.send(viewAction: .createRoom) })
                 .accessibilityIdentifier(A11yIdentifiers.startChatScreen.createRoom)

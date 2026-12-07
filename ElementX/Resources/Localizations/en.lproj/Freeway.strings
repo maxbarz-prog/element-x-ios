@@ -12,3 +12,4 @@
 "freeway_contact_qr_invalid" = "That isn't a Freeway QR code.";
 "freeway_contact_qr_camera_denied" = "Allow camera access in Settings to scan QR codes.";
 "freeway_onboarding_provider_unavailable" = "This sign-in option isn't set up yet.";
+"freeway_start_chat_new_group" = "New group";

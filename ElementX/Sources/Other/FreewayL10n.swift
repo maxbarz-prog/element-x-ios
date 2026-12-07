@@ -37,6 +37,11 @@ nonisolated enum FreewayL10n {
         L10n.tr("Freeway", "freeway_onboarding_sign_in_with_password")
     }
     
+    /// New group
+    static var startChatNewGroup: String {
+        L10n.tr("Freeway", "freeway_start_chat_new_group")
+    }
+    
     /// My QR code
     static var contactQRCodeShowTitle: String {
         L10n.tr("Freeway", "freeway_contact_qr_show_title")

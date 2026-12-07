@@ -95,11 +95,20 @@ struct HomeScreen: View {
             .accessibilityLabel(FreewayL10n.contactQRCodeShowTitle)
         }
         
+        // Spacers give each button its own circle instead of one shared capsule.
+        if #available(iOS 26, *) {
+            ToolbarSpacer(.fixed, placement: .primaryAction)
+        }
+        
         ToolbarItem(placement: .primaryAction) {
             Button { isShowingQRCodeScanner = true } label: {
                 Image(systemName: "camera")
             }
             .accessibilityLabel(FreewayL10n.contactQRCodeScanTitle)
+        }
+        
+        if #available(iOS 26, *) {
+            ToolbarSpacer(.fixed, placement: .primaryAction)
         }
         
         ToolbarItem(placement: .primaryAction) {
