@@ -130,7 +130,7 @@ struct AuthenticationStartScreen: View {
             .buttonStyle(.compound(.secondary))
             
             // Username and password, for accounts that don't use Apple or Google.
-            Button { context.send(viewAction: .login) } label: {
+            Button { context.send(viewAction: .loginWithPassword) } label: {
                 Text(FreewayL10n.onboardingSignInWithPassword)
             }
             .buttonStyle(.compound(.tertiary))

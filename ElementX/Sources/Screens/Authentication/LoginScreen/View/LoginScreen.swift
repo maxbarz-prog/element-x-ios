@@ -25,11 +25,9 @@ struct LoginScreen: View {
                     .padding(.bottom, 32)
                 
                 switch context.viewState.loginMode {
-                case .password:
+                case .password, .oAuth:
+                    // Freeway's server offers both; this screen always signs in with a password.
                     loginForm
-                case .oAuth:
-                    // This should never be shown.
-                    ProgressView()
                 default:
                     // This should never be shown either.
                     loginUnavailableText

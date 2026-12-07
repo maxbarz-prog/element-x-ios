@@ -67,6 +67,11 @@ nonisolated enum FreewayL10n {
         L10n.tr("Freeway", "freeway_contact_qr_camera_denied")
     }
     
+    /// This sign-in option isn't set up yet.
+    static var onboardingProviderUnavailable: String {
+        L10n.tr("Freeway", "freeway_onboarding_provider_unavailable")
+    }
+    
     /// Phone number sign-in is coming soon.
     static var onboardingPhoneUnavailable: String {
         L10n.tr("Freeway", "freeway_onboarding_phone_unavailable")

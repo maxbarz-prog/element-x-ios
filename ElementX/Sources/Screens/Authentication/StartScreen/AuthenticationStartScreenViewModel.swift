@@ -21,6 +21,9 @@ class AuthenticationStartScreenViewModel: AuthenticationStartScreenViewModelType
     private let appleIdentityProviderID: String?
     private let googleIdentityProviderID: String?
     
+    /// The server lookup started as soon as the screen appears, so tapping a sign-in button doesn't wait for it.
+    private var preconfigurationTask: Task<Result<Void, AuthenticationServiceError>, Never>?
+    
     private var actionsSubject: PassthroughSubject<AuthenticationStartScreenViewModelAction, Never> = .init()
     
     var actions: AnyPublisher<AuthenticationStartScreenViewModelAction, Never> {
@@ -90,6 +93,12 @@ class AuthenticationStartScreenViewModel: AuthenticationStartScreenViewModelType
         
         super.init(initialViewState: initialViewState, mediaProvider: mediaProvider)
         
+        if let serverNameOrBaseURL {
+            preconfigurationTask = Task {
+                await authenticationService.configure(for: serverNameOrBaseURL, flow: .login)
+            }
+        }
+        
         notificationCenter.publisher(for: UIApplication.didBecomeActiveNotification)
             .sink { [weak self] _ in
                 self?.reloadClassicAppAccount()
@@ -118,7 +127,15 @@ class AuthenticationStartScreenViewModel: AuthenticationStartScreenViewModelType
             case .apple: appleIdentityProviderID
             case .google: googleIdentityProviderID
             }
+            guard let identityProviderID else {
+                state.bindings.alertInfo = AlertInfo(id: .providerSignInUnavailable,
+                                                     title: provider == .apple ? FreewayL10n.onboardingContinueWithApple : FreewayL10n.onboardingContinueWithGoogle,
+                                                     message: FreewayL10n.onboardingProviderUnavailable)
+                return
+            }
             Task { await login(identityProviderID: identityProviderID) }
+        case .loginWithPassword:
+            Task { await loginWithPassword() }
         case .loginWithPhone:
             state.bindings.alertInfo = AlertInfo(id: .phoneSignInUnavailable,
                                                  title: FreewayL10n.onboardingContinueWithPhone,
@@ -158,6 +175,35 @@ class AuthenticationStartScreenViewModel: AuthenticationStartScreenViewModelType
         }
     }
     
+    /// Shows the in-app username and password form, skipping the server's web sign-in page.
+    private func loginWithPassword() async {
+        guard let serverNameOrBaseURL = state.serverNameOrBaseURL else {
+            actionsSubject.send(.login)
+            return
+        }
+        
+        startLoading()
+        defer { stopLoading() }
+        
+        if case .failure = await configure(for: serverNameOrBaseURL) {
+            displayError()
+            return
+        }
+        
+        actionsSubject.send(.loginDirectlyWithPassword(loginHint: nil))
+    }
+    
+    /// Configures the authentication service, reusing the lookup started when the screen appeared if it succeeded.
+    private func configure(for serverNameOrBaseURL: String) async -> Result<Void, AuthenticationServiceError> {
+        if let preconfigurationTask {
+            self.preconfigurationTask = nil
+            if case .success = await preconfigurationTask.value {
+                return .success(())
+            }
+        }
+        return await authenticationService.configure(for: serverNameOrBaseURL, flow: .login)
+    }
+    
     private func loginDirectly(using serverNameOrBaseURL: String,
                                loginHint: String? = nil,
                                fallbackHomeserverURL: URL? = nil,
@@ -165,7 +211,7 @@ class AuthenticationStartScreenViewModel: AuthenticationStartScreenViewModelType
         startLoading()
         defer { stopLoading() }
         
-        if case .failure = await authenticationService.configure(for: serverNameOrBaseURL, flow: .login) {
+        if case .failure = await configure(for: serverNameOrBaseURL) {
             // Try the fallback URL before showing an error.
             if let fallbackHomeserverURL,
                case .success = await authenticationService.configure(for: fallbackHomeserverURL.absoluteString, flow: .login) {
