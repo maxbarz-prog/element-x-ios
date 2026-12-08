@@ -3,7 +3,8 @@
 # Downloads the Freeway iOS app, builds it for the iPhone simulator and
 # launches it on two simulated iPhones. Written for the stock macOS bash (3.2).
 #
-# Usage: bash freeway-simulator.sh
+# Usage: bash freeway-simulator.sh          (two simulated iPhones)
+#        bash freeway-simulator.sh phone    (the iPhone plugged into this Mac)
 #
 # Run from inside an unzipped copy of the source (Tools/Scripts), it builds that
 # copy. Run on its own, it downloads the source first.
@@ -18,6 +19,7 @@ ERRORS_FILE="$HOME/Downloads/build-errors.txt"
 BUILD_DIR="$HOME/freeway-ios-build"
 
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
+MODE="${1:-simulator}"
 
 # Homebrew is not on the PATH of a fresh non-login shell.
 PATH="/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:$PATH"
@@ -31,8 +33,13 @@ main() {
         download_source
     fi
     setup_project
-    build_app
-    launch_on_two_simulators
+    if [ "$MODE" = "phone" ]; then
+        build_app 'generic/platform=iOS' -allowProvisioningUpdates
+        install_on_phone
+    else
+        build_app 'generic/platform=iOS Simulator' ARCHS="$(uname -m)" ONLY_ACTIVE_ARCH=NO
+        launch_on_two_simulators
+    fi
 }
 
 say() {
@@ -111,20 +118,22 @@ setup_project() {
     fi
 }
 
+# Usage: build_app <destination> [extra xcodebuild arguments...]
 build_app() {
-    say "Building for the simulator. The first build can take 15 to 40 minutes (log: $BUILD_LOG)"
+    destination="$1"
+    shift
+    say "Building for $destination. A first build can take 15 to 40 minutes (log: $BUILD_LOG)"
     rm -f "$BUILD_LOG" "$ERRORS_FILE"
 
     script -q "$BUILD_LOG" xcodebuild \
         -project ElementX.xcodeproj \
         -scheme ElementX \
         -configuration Debug \
-        -destination 'generic/platform=iOS Simulator' \
+        -destination "$destination" \
         -derivedDataPath "$BUILD_DIR" \
         -skipPackagePluginValidation \
         -skipMacroValidation \
-        ARCHS="$(uname -m)" \
-        ONLY_ACTIVE_ARCH=NO \
+        "$@" \
         build >/dev/null
 
     if ! grep -q "BUILD SUCCEEDED" "$BUILD_LOG"; then
@@ -143,6 +152,31 @@ build_app() {
 open_simulator_app() {
     open -a DeviceHub 2>/dev/null || open -a Simulator 2>/dev/null \
         || echo "Could not open the simulator window. Open it from Xcode > Open Developer Tool."
+}
+
+install_on_phone() {
+    products="$BUILD_DIR/Build/Products/Debug-iphoneos"
+    app_path=$(find "$products" -maxdepth 1 -name '*.app' | head -n 1)
+    if [ -z "$app_path" ]; then
+        fail "the build finished but no app was found in $products."
+    fi
+    bundle_id=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app_path/Info.plist")
+
+    device_id=$(xcrun devicectl list devices 2>/dev/null \
+        | grep -i 'iPhone' \
+        | grep -E -o '[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}' \
+        | head -n 1)
+    if [ -z "$device_id" ]; then
+        fail "no iPhone found. Plug it in with a cable, unlock it, tap Trust if asked, then run this again."
+    fi
+
+    say "Installing on the iPhone"
+    xcrun devicectl device install app --device "$device_id" "$app_path" \
+        || fail "could not install on the iPhone. Keep it unlocked and check Developer Mode is on."
+    xcrun devicectl device process launch --device "$device_id" "$bundle_id" \
+        || echo "Installed. Open Freeway from the home screen."
+
+    say "Done. Freeway is on your iPhone."
 }
 
 launch_on_two_simulators() {
