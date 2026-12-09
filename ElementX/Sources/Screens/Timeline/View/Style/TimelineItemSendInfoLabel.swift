@@ -114,6 +114,13 @@ private struct TimelineItemSendInfoLabel: View {
                     .accessibilityLabel(statusIconAccessibilityLabel ?? "")
                     .accessibilityHidden(statusIconAccessibilityLabel == nil)
             }
+            
+            if let deliveryTick = sendInfo.deliveryTick {
+                // Sits beside the time inside the bubble, as in other messengers.
+                Image(systemName: deliveryTick == .sending ? "clock" : "checkmark")
+                    .imageScale(.small)
+                    .accessibilityLabel(deliveryTick == .sending ? L10n.commonSending : L10n.commonSent)
+            }
         }
         .font(.compound.bodyXS)
         .foregroundStyle(sendInfo.foregroundStyle)
@@ -128,6 +135,12 @@ private struct TimelineItemSendInfo {
         case encryptionForwarder(TimelineItemKeyForwarder)
     }
     
+    /// The delivery mark shown next to the time on the user's own messages.
+    enum DeliveryTick {
+        case sending
+        case sent
+    }
+    
     /// Describes how the content and the send info should be arranged inside a bubble
     enum LayoutType {
         case horizontal(spacing: CGFloat = 4)
@@ -139,6 +152,7 @@ private struct TimelineItemSendInfo {
     let itemID: TimelineItemIdentifier
     let localizedString: String
     var status: Status?
+    var deliveryTick: DeliveryTick?
     let layoutType: LayoutType
     
     var foregroundStyle: Color {
@@ -161,6 +175,16 @@ private extension TimelineItemSendInfo {
          hasContentScanningFailure: Bool = false) {
         itemID = timelineItem.id
         localizedString = timelineItem.localizedSendInfo
+        
+        deliveryTick = if !timelineItem.isOutgoing {
+            nil
+        } else if case .sending = adjustedDeliveryStatus {
+            .sending
+        } else if case .sendingFailed = adjustedDeliveryStatus {
+            nil // The failure icon is shown instead.
+        } else {
+            .sent
+        }
         
         status = if case .sendingFailed = adjustedDeliveryStatus {
             .sendingFailed

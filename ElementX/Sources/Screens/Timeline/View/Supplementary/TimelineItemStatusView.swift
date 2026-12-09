@@ -36,18 +36,9 @@ struct TimelineItemStatusView: View {
     
     @ViewBuilder
     var deliveryStatusBadge: some View {
-        switch adjustedDeliveryStatus {
-        case .sending:
-            TimelineDeliveryStatusView(deliveryStatus: .sending)
-        case .sent, .none:
-            if isLastOutgoingMessage {
-                // We only display the sent icon for the latest outgoing message
-                TimelineDeliveryStatusView(deliveryStatus: .sent)
-            }
-        case .sendingFailed:
-            // Bubbles handle the case internally
-            EmptyView()
-        }
+        // The sending and sent marks now sit inside the bubble next to the time,
+        // and bubbles already handle a failed send themselves.
+        EmptyView()
     }
     
     var readReceipts: some View {
