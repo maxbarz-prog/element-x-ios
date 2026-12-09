@@ -64,16 +64,8 @@ class StartChatScreenViewModel: StartChatScreenViewModelType, StartChatScreenVie
                 hideLoadingIndicator()
                 actionsSubject.send(.showRoom(roomID: roomId))
             case .success:
-                Task {
-                    // If an error occured while fetching the identity, assume they are unknown.
-                    let isUnknown = if case .success(let identity) = await self.userSession.clientProxy.userIdentity(for: user.id, fallBackToServer: false) {
-                        identity == nil
-                    } else {
-                        true
-                    }
-                    self.state.bindings.selectedUserToInvite = UserToInvite(user: user, isUnknown: isUnknown)
-                    hideLoadingIndicator()
-                }
+                // Open the chat straight away, like other messengers, instead of asking to send an invite first.
+                Task { await createDirectRoom(user: user) }
             case .failure:
                 hideLoadingIndicator()
                 displayError()

@@ -80,10 +80,8 @@ nonisolated enum MXLog {
                         line: Int = #line,
                         column: Int = #column) {
         log(message, level: .error, file: file, function: function, line: line, column: column)
-        
-        #if DEBUG
-        assertionFailure("\(message)")
-        #endif
+        // Upstream stops debug builds here. Freeway runs without end-to-end encryption, which trips several of
+        // these checks in code paths that otherwise work, so failures are logged and the app carries on.
     }
     
     #if DEBUG

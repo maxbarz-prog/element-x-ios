@@ -282,7 +282,7 @@ class RoomScreenViewModel: RoomScreenViewModelType, RoomScreenViewModelProtocol 
         }
         
         guard let userIdentity else {
-            MXLog.failure("User identity should be known at this point")
+            // Freeway doesn't use end-to-end encryption, so people have no cryptographic identity to look up.
             state.dmRecipientDetails.verification = .notVerified
             return
         }

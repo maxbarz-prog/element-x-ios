@@ -47,7 +47,11 @@ final class UserDiscoveryService: UserDiscoveryServiceProtocol {
     }
     
     private func profileIfPossible(with searchQuery: String) async -> UserProfile? {
-        guard searchQuery.isMatrixIdentifier, searchQuery != clientProxy.userID else {
+        guard searchQuery.isMatrixIdentifier else {
+            return await profileForNameOrLink(searchQuery)
+        }
+        
+        guard searchQuery != clientProxy.userID else {
             return nil
         }
         
@@ -55,6 +59,26 @@ final class UserDiscoveryService: UserDiscoveryServiceProtocol {
         
         // fallback to a "local profile" if the profile api fails
         return getProfileResult ?? .init(userID: searchQuery)
+    }
+    
+    /// Finds someone from their short name (`alice`) or a pasted contact link, so nobody has to type a full user ID.
+    private func profileForNameOrLink(_ searchQuery: String) async -> UserProfile? {
+        let query = searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        
+        let userID: String
+        if let linkedUserID = FreewayContactLink.userID(from: query) {
+            userID = linkedUserID
+        } else if let serverName = clientProxy.userIDServerName,
+                  let namedUserID = FreewayContactLink.userID(from: "https://\(serverName)/u/\(query)") {
+            userID = namedUserID
+        } else {
+            return nil
+        }
+        
+        guard userID != clientProxy.userID else { return nil }
+        
+        // Unlike a typed user ID there is no fallback here: a name only counts if that account really exists.
+        return try? await clientProxy.profile(for: userID).get()
     }
     
     private func filterAccountOwner(_ profiles: [UserProfile]) -> [UserProfile] {

@@ -132,14 +132,8 @@ class UserProfileScreenViewModel: UserProfileScreenViewModelType, UserProfileScr
             if let roomID {
                 actionsSubject.send(.openDirectChat(roomID: roomID))
             } else {
-                Task {
-                    let isUnknown = if case let .success(identity) = await userSession.clientProxy.userIdentity(for: userProfile.id, fallBackToServer: false) {
-                        identity == nil
-                    } else {
-                        true
-                    }
-                    state.bindings.inviteConfirmationUser = .init(user: userProfile, isUnknown: isUnknown)
-                }
+                // Open the chat straight away instead of asking to send an invite first.
+                Task { await createDirectChat() }
             }
         case .failure:
             state.bindings.alertInfo = .init(id: .failedOpeningDirectChat)
