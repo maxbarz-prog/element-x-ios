@@ -7,34 +7,33 @@ import AVFoundation
 import Compound
 import SwiftUI
 
-/// The link encoded in a Freeway contact QR code.
+/// The short link that identifies a Freeway user, shared as text or encoded in their QR code.
 nonisolated enum FreewayContactLink {
     private static let host = "freewaychat.com"
-    private static let path = "/add"
-    private static let userQueryItem = "u"
+    private static let pathPrefix = "/u/"
     
-    /// A web link identifying a user, so a phone without Freeway can still open something useful.
+    /// A web link such as `https://freewaychat.com/u/alice`, so a phone without Freeway can still open something useful.
     static func url(for userID: String) -> URL? {
-        var components = URLComponents()
-        components.scheme = "https"
-        components.host = host
-        components.path = path
-        components.queryItems = [URLQueryItem(name: userQueryItem, value: userID)]
-        return components.url
+        URL(string: "https://\(host)\(pathPrefix)\(userID.userIDLocalpart)")
     }
     
     /// The user ID in a scanned code, or `nil` when it isn't a Freeway contact code.
     static func userID(from scannedData: Data) -> String? {
-        guard let string = String(data: scannedData, encoding: .utf8),
-              let components = URLComponents(string: string),
+        String(data: scannedData, encoding: .utf8).flatMap(userID(from:))
+    }
+    
+    /// The user ID in a pasted or opened link, or `nil` when it isn't a Freeway contact link.
+    static func userID(from string: String) -> String? {
+        guard let components = URLComponents(string: string.trimmingCharacters(in: .whitespacesAndNewlines)),
               components.host == host,
-              components.path == path,
-              let userID = components.queryItems?.first(where: { $0.name == userQueryItem })?.value,
-              userID.hasPrefix("@"),
-              userID.contains(":") else {
+              components.path.hasPrefix(pathPrefix) else {
             return nil
         }
-        return userID
+        
+        let name = components.path.dropFirst(pathPrefix.count)
+        let allowedCharacters = CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyz0123456789._=-")
+        guard !name.isEmpty, name.unicodeScalars.allSatisfy(allowedCharacters.contains) else { return nil }
+        return "@\(name):\(host)"
     }
 }
 
@@ -43,6 +42,8 @@ struct FreewayMyQRCodeView: View {
     @Environment(\.dismiss) private var dismiss
     
     let userProfile: UserProfile
+    
+    @State private var hasCopiedLink = false
     
     var body: some View {
         NavigationStack {
@@ -65,6 +66,31 @@ struct FreewayMyQRCodeView: View {
                     .font(.compound.bodyMD)
                     .foregroundStyle(.compound.textSecondary)
                     .multilineTextAlignment(.center)
+                
+                if let link {
+                    VStack(spacing: 12) {
+                        Text(link.absoluteString)
+                            .font(.compound.bodySM)
+                            .foregroundStyle(.compound.textSecondary)
+                            .textSelection(.enabled)
+                        
+                        HStack(spacing: 12) {
+                            Button {
+                                UIPasteboard.general.string = link.absoluteString
+                                hasCopiedLink = true
+                            } label: {
+                                Label(hasCopiedLink ? FreewayL10n.contactLinkCopied : FreewayL10n.contactLinkCopy,
+                                      systemImage: hasCopiedLink ? "checkmark" : "doc.on.doc")
+                            }
+                            .buttonStyle(.compound(.secondary, size: .medium))
+                            
+                            ShareLink(item: link) {
+                                Label(L10n.actionShare, systemImage: "square.and.arrow.up")
+                            }
+                            .buttonStyle(.compound(.secondary, size: .medium))
+                        }
+                    }
+                }
             }
             .padding(24)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -79,8 +105,12 @@ struct FreewayMyQRCodeView: View {
         }
     }
     
+    private var link: URL? {
+        FreewayContactLink.url(for: userProfile.id)
+    }
+    
     private var qrCode: UIImage? {
-        guard let data = FreewayContactLink.url(for: userProfile.id)?.absoluteString.data(using: .utf8) else { return nil }
+        guard let data = link?.absoluteString.data(using: .utf8) else { return nil }
         return UIImage(qrCodeData: data)
     }
 }
@@ -106,13 +136,18 @@ struct FreewayScanQRCodeView: View {
                         .ignoresSafeArea()
                 }
                 
-                Text(message)
-                    .font(.compound.bodyMD)
-                    .foregroundStyle(.white)
-                    .multilineTextAlignment(.center)
-                    .padding(16)
-                    .background(.black.opacity(0.6), in: RoundedRectangle(cornerRadius: 12))
-                    .padding(24)
+                VStack(spacing: 16) {
+                    Text(message)
+                        .font(.compound.bodyMD)
+                        .foregroundStyle(.white)
+                        .multilineTextAlignment(.center)
+                        .padding(16)
+                        .background(.black.opacity(0.6), in: RoundedRectangle(cornerRadius: 12))
+                    
+                    Button(FreewayL10n.contactLinkPaste) { pasteLink() }
+                        .buttonStyle(.compound(.primary))
+                }
+                .padding(24)
             }
             .navigationTitle(FreewayL10n.contactQRCodeScanTitle)
             .navigationBarTitleDisplayMode(.inline)
@@ -141,12 +176,24 @@ struct FreewayScanQRCodeView: View {
         }
     }
     
+    private func pasteLink() {
+        guard let userID = UIPasteboard.general.string.flatMap(FreewayContactLink.userID(from:)) else {
+            showsInvalidCodeMessage = true
+            return
+        }
+        open(userID)
+    }
+    
     private func handleScan(_ data: Data) {
         guard let userID = FreewayContactLink.userID(from: data) else {
             showsInvalidCodeMessage = true
             scannedData = nil
             return
         }
+        open(userID)
+    }
+    
+    private func open(_ userID: String) {
         dismiss()
         // Wait for this sheet to finish dismissing before the profile is presented.
         Task {

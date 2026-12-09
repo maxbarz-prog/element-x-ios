@@ -86,6 +86,7 @@ struct AppRouteURLParser {
     init(appSettings: AppSettings) {
         urlParsers = [
             AppGroupURLParser(),
+            FreewayContactLinkParser(),
             MatrixPermalinkParser(),
             ElementWebURLParser(domains: appSettings.elementWebHosts),
             AccountProvisioningURLParser(domain: appSettings.accountProvisioningHost),
@@ -136,6 +137,13 @@ private struct AppGroupURLParser: URLParser {
             MXLog.error("Failed decoding share payload with error: \(error)")
             return nil
         }
+    }
+}
+
+/// The parser for Freeway contact links such as `https://freewaychat.com/u/alice`.
+private struct FreewayContactLinkParser: URLParser {
+    func route(from url: URL) -> AppRoute? {
+        FreewayContactLink.userID(from: url.absoluteString).map { .userProfile(userID: $0) }
     }
 }
 

@@ -9,7 +9,7 @@
 "freeway_contact_qr_show_message" = "Let someone scan this code to start chatting with you.";
 "freeway_contact_qr_scan_title" = "Scan QR code";
 "freeway_contact_qr_scan_message" = "Point the camera at someone's Freeway QR code.";
-"freeway_contact_qr_invalid" = "That isn't a Freeway QR code.";
+"freeway_contact_qr_invalid" = "That isn't a Freeway code or link.";
 "freeway_contact_qr_camera_denied" = "Allow camera access in Settings to scan QR codes.";
 "freeway_onboarding_provider_unavailable" = "This sign-in option isn't set up yet.";
 "freeway_start_chat_new_group" = "New group";
@@ -21,3 +21,6 @@
 "freeway_translation_engine_standard" = "Standard";
 "freeway_translation_show_original" = "Show original";
 "freeway_translation_show_translation" = "Show translation";
+"freeway_contact_link_copy" = "Copy link";
+"freeway_contact_link_copied" = "Copied";
+"freeway_contact_link_paste" = "Paste a link";

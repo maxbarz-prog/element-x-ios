@@ -82,6 +82,21 @@ nonisolated enum FreewayL10n {
         L10n.tr("Freeway", "freeway_start_chat_new_group")
     }
     
+    /// Copy link
+    static var contactLinkCopy: String {
+        L10n.tr("Freeway", "freeway_contact_link_copy")
+    }
+    
+    /// Copied
+    static var contactLinkCopied: String {
+        L10n.tr("Freeway", "freeway_contact_link_copied")
+    }
+    
+    /// Paste a link
+    static var contactLinkPaste: String {
+        L10n.tr("Freeway", "freeway_contact_link_paste")
+    }
+    
     /// My QR code
     static var contactQRCodeShowTitle: String {
         L10n.tr("Freeway", "freeway_contact_qr_show_title")
