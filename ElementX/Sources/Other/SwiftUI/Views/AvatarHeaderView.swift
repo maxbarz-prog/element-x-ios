@@ -229,9 +229,8 @@ struct AvatarHeaderView<Footer: View>: View {
                                icon: \.lockSolid,
                                style: .accent)
                 case .encrypted(false):
-                    BadgeLabel(title: L10n.screenRoomDetailsBadgeNotEncrypted,
-                               icon: \.lockOff,
-                               style: .info)
+                    // Freeway never claims encryption, so there is nothing to warn about.
+                    EmptyView()
                 case .public:
                     BadgeLabel(title: L10n.screenRoomDetailsBadgePublic,
                                icon: \.public,
