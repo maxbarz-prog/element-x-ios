@@ -33,6 +33,16 @@ struct TextRoomTimelineView: View, TextBasedRoomTimelineViewProtocol {
         return translation
     }
     
+    private var hasTranslationToggle: Bool {
+        guard let translation else { return false }
+        return !translation.isSameLanguage
+    }
+    
+    /// With a toggle under the text, the timestamp sits beside the toggle, so the text doesn't need to leave room for it.
+    private var textTrailingReservedSize: CGSize {
+        hasTranslationToggle ? .zero : timelineItem.trailingReservedSize
+    }
+    
     private var targetLanguage: String {
         FreewayTranslationSettings.targetLanguage(stored: storedLanguage)
     }
@@ -46,29 +56,31 @@ struct TextRoomTimelineView: View, TextBasedRoomTimelineViewProtocol {
     var body: some View {
         TimelineStyler(timelineItem: timelineItem) {
             VStack(alignment: .leading, spacing: 8) {
-                if let shownTranslation {
-                    FormattedBodyText(text: shownTranslation.text,
-                                      trailingReservedSize: timelineItem.trailingReservedSize,
-                                      boostFontSize: timelineItem.shouldBoost)
-                } else if let attributedString = timelineItem.content.formattedBody {
-                    FormattedBodyText(attributedString: attributedString,
-                                      trailingReservedSize: timelineItem.trailingReservedSize,
-                                      boostFontSize: timelineItem.shouldBoost)
-                } else {
-                    FormattedBodyText(text: timelineItem.body,
-                                      trailingReservedSize: timelineItem.trailingReservedSize,
-                                      boostFontSize: timelineItem.shouldBoost)
-                }
-                
-                if let translation, !translation.isSameLanguage {
-                    Button(showsOriginal ? FreewayL10n.translationShowTranslation : FreewayL10n.translationShowOriginal) {
-                        showsOriginal.toggle()
+                VStack(alignment: .leading, spacing: 2) {
+                    if let shownTranslation {
+                        FormattedBodyText(text: shownTranslation.text,
+                                          trailingReservedSize: textTrailingReservedSize,
+                                          boostFontSize: timelineItem.shouldBoost)
+                    } else if let attributedString = timelineItem.content.formattedBody {
+                        FormattedBodyText(attributedString: attributedString,
+                                          trailingReservedSize: textTrailingReservedSize,
+                                          boostFontSize: timelineItem.shouldBoost)
+                    } else {
+                        FormattedBodyText(text: timelineItem.body,
+                                          trailingReservedSize: textTrailingReservedSize,
+                                          boostFontSize: timelineItem.shouldBoost)
                     }
-                    .buttonStyle(.plain)
-                    .font(.compound.bodyXS)
-                    .foregroundStyle(.compound.textSecondary)
-                    // Leaves the bubble's bottom corner free for the timestamp.
-                    .padding(.bottom, 16)
+                    
+                    if hasTranslationToggle {
+                        Button(showsOriginal ? FreewayL10n.translationShowTranslation : FreewayL10n.translationShowOriginal) {
+                            showsOriginal.toggle()
+                        }
+                        .buttonStyle(.plain)
+                        .font(.compound.bodyXS)
+                        .foregroundStyle(.compound.textSecondary)
+                        // Shares the bubble's last line with the timestamp, which sits in the trailing corner.
+                        .padding(.trailing, timelineItem.trailingReservedSize.width + 8)
+                    }
                 }
                 
                 if (context?.viewState.linkPreviewsMode ?? .off) != .off, !linkMetadata.keys.isEmpty {
