@@ -117,10 +117,10 @@ private struct TimelineItemSendInfoLabel: View {
             }
             
             if let deliveryTick = sendInfo.deliveryTick {
-                // Element's own delivery symbols, moved inside the bubble beside the time:
-                // an empty circle while sending, a ticked circle once sent, a filled one once read.
+                // Element's own delivery symbols in their original grey, moved inside the bubble beside the time:
+                // an empty circle while sending and a ticked circle once sent.
                 CompoundIcon(deliveryTick.icon, size: .xSmall, relativeTo: .compound.bodyXS)
-                    .foregroundStyle(deliveryTick == .read ? Color.compound.iconAccentPrimary : Color.compound.iconSecondary)
+                    .foregroundStyle(Color.compound.iconSecondary)
                     .accessibilityLabel(deliveryTick.accessibilityLabel)
             }
         }
@@ -147,7 +147,7 @@ private struct TimelineItemSendInfo {
             switch self {
             case .sending: \.circle
             case .sent: \.checkCircle
-            case .read: \.checkCircleSolid
+            case .read: \.checkCircle // Reading is shown by Element's avatar marker under the message instead.
             }
         }
         
