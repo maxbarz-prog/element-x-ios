@@ -112,7 +112,9 @@ final class FreewayTranslator {
     
     private var cache = [Key: FreewayTranslation]()
     /// Messages whose translation was asked for and couldn't be fetched, so their original is shown meanwhile.
-    private var unavailable = Set<Key>()
+    /// When each failed translation last failed. These show the original instead of waiting, and are retried after a pause.
+    private var failedAt = [Key: Date]()
+    private static let retryFailedAfter: TimeInterval = 30
     
     /// One saved translation, as written to disk.
     private nonisolated struct StoredEntry: Codable {
@@ -149,7 +151,7 @@ final class FreewayTranslator {
         if let translation = cache[key] {
             return translation.isSameLanguage ? .original : .translated(translation)
         }
-        if Self.isTranslatable(text), Self.isForeign(text, to: language) == true, !unavailable.contains(key) {
+        if Self.isTranslatable(text), Self.isForeign(text, to: language) == true, failedAt[key] == nil {
             return .pending
         }
         return .original
@@ -186,7 +188,12 @@ final class FreewayTranslator {
         if let running = inFlight[key] { return await running.value }
         
         // After a failure, messages are shown untranslated for a while instead of each one waiting on a dead service.
-        if let lastFailure, Date.now.timeIntervalSince(lastFailure) < Self.retryDelayAfterFailure { return nil }
+        if let lastFailure, Date.now.timeIntervalSince(lastFailure) < Self.retryDelayAfterFailure {
+            // Marked as failed too, so the message shows its original instead of "Translating…" until the next attempt.
+            failedAt[key] = failedAt[key] ?? .now
+            return nil
+        }
+        if let failed = failedAt[key], Date.now.timeIntervalSince(failed) < Self.retryFailedAfter { return nil }
         
         let task = Task { await request(key) }
         inFlight[key] = task
@@ -195,10 +202,10 @@ final class FreewayTranslator {
         
         if let translation {
             cache[key] = translation
-            unavailable.remove(key)
+            failedAt[key] = nil
             scheduleSave()
         } else {
-            unavailable.insert(key)
+            failedAt[key] = .now
             lastFailure = .now
         }
         return translation
@@ -258,8 +265,8 @@ final class FreewayTranslator {
         
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
-        // The first translation into a language can take several seconds while the engine warms up.
-        request.timeoutInterval = 60
+        // Long enough for an engine warming up; any longer and the reader is better off with the original.
+        request.timeoutInterval = 20
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
         

@@ -131,7 +131,7 @@ struct TextRoomTimelineView: View, TextBasedRoomTimelineViewProtocol {
         for _ in 0..<6 {
             let translation = await FreewayTranslator.shared.translate(timelineItem.body, into: targetLanguage, engine: engine)
             if translation != nil || Task.isCancelled { return }
-            try? await Task.sleep(for: .seconds(10))
+            try? await Task.sleep(for: .seconds(31))
         }
     }
     
