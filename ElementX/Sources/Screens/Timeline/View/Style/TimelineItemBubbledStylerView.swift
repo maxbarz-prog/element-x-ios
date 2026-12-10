@@ -103,7 +103,7 @@ struct TimelineItemBubbledStylerView<Content: View>: View {
         }
     }
     
-    private static let deliveryMarkWidth: CGFloat = 22
+    private var deliveryMarkWidth: CGFloat { 22 }
     
     /// The delivery mark for one of the user's own messages that nobody else has read yet, `nil` once it has been seen.
     private var pendingDeliveryStatus: TimelineDeliveryStatusView.Status? {
@@ -135,7 +135,7 @@ struct TimelineItemBubbledStylerView<Content: View>: View {
                         
                         messageBubbleWithReactions
                             // Room for the delivery mark, added outside the stack so the bubble lays out as it always has.
-                            .padding(.trailing, pendingDeliveryStatus == nil ? 0 : Self.deliveryMarkWidth)
+                            .padding(.trailing, pendingDeliveryStatus == nil ? 0 : deliveryMarkWidth)
                     }
                     .overlay(alignment: .bottomTrailing) {
                         if let pendingDeliveryStatus {
