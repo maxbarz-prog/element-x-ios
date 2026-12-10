@@ -124,11 +124,6 @@ struct AuthenticationStartScreen: View {
             }
             .buttonStyle(.compound(.secondary))
             
-            Button { context.send(viewAction: .loginWithPhone) } label: {
-                Label(FreewayL10n.onboardingContinueWithPhone, systemImage: "phone.fill")
-            }
-            .buttonStyle(.compound(.secondary))
-            
             // Username and password, for accounts that don't use Apple or Google.
             Button { context.send(viewAction: .loginWithPassword) } label: {
                 Text(FreewayL10n.onboardingSignInWithPassword)

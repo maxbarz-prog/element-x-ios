@@ -18,9 +18,8 @@ class AuthenticationStartScreenViewModel: AuthenticationStartScreenViewModelType
     private let userIndicatorController: UserIndicatorControllerProtocol
     
     private let canReportProblem: Bool
-    private let appleIdentityProviderID: String?
-    private let googleIdentityProviderID: String?
     private let appleSignIn = FreewayAppleSignIn()
+    private let googleSignIn = FreewayGoogleSignIn()
     
     /// The server lookup started as soon as the screen appears, so tapping a sign-in button doesn't wait for it.
     private var preconfigurationTask: Task<Result<Void, AuthenticationServiceError>, Never>?
@@ -44,8 +43,6 @@ class AuthenticationStartScreenViewModel: AuthenticationStartScreenViewModelType
         self.appMediator = appMediator
         self.userIndicatorController = userIndicatorController
         canReportProblem = appSettings.bundledBugReportRageshakeConfiguration.isEnabled
-        appleIdentityProviderID = appSettings.appleIdentityProviderID
-        googleIdentityProviderID = appSettings.googleIdentityProviderID
         
         let isQRCodeScanningSupported = !ProcessInfo.processInfo.isiOSAppOnMac
         
@@ -125,24 +122,10 @@ class AuthenticationStartScreenViewModel: AuthenticationStartScreenViewModelType
             Task { await login() }
         case .loginWithProvider(.apple):
             Task { await loginWithApple() }
-        case .loginWithProvider(let provider):
-            let identityProviderID = switch provider {
-            case .apple: appleIdentityProviderID
-            case .google: googleIdentityProviderID
-            }
-            guard let identityProviderID else {
-                state.bindings.alertInfo = AlertInfo(id: .providerSignInUnavailable,
-                                                     title: provider == .apple ? FreewayL10n.onboardingContinueWithApple : FreewayL10n.onboardingContinueWithGoogle,
-                                                     message: FreewayL10n.onboardingProviderUnavailable)
-                return
-            }
-            Task { await login(identityProviderID: identityProviderID) }
+        case .loginWithProvider(.google):
+            Task { await loginWithGoogle() }
         case .loginWithPassword:
             Task { await loginWithPassword() }
-        case .loginWithPhone:
-            state.bindings.alertInfo = AlertInfo(id: .phoneSignInUnavailable,
-                                                 title: FreewayL10n.onboardingContinueWithPhone,
-                                                 message: FreewayL10n.onboardingPhoneUnavailable)
         case .register:
             actionsSubject.send(.register)
             
@@ -202,6 +185,42 @@ class AuthenticationStartScreenViewModel: AuthenticationStartScreenViewModelType
         
         if let displayName = credential.displayName {
             // Apple only shares the name on first sign-in, which is exactly when the account needs one.
+            _ = await userSession.clientProxy.setUserDisplayName(displayName)
+        }
+        
+        actionsSubject.send(.signedIn(.init(userSession: userSession)))
+    }
+    
+    /// Signs in with Google through the Freeway sign-in service's web page.
+    private func loginWithGoogle() async {
+        guard let serverNameOrBaseURL = state.serverNameOrBaseURL, let window = state.window else {
+            displayError()
+            return
+        }
+        
+        let credential: FreewayGoogleCredential
+        switch await googleSignIn.signIn(presentedIn: window) {
+        case .signedIn(let signedInCredential):
+            credential = signedInCredential
+        case .cancelled:
+            return
+        case .failed:
+            displayError()
+            return
+        }
+        
+        startLoading()
+        defer { stopLoading() }
+        
+        guard case .success = await configure(for: serverNameOrBaseURL),
+              case .success(let userSession) = await authenticationService.login(jwt: credential.loginToken,
+                                                                                 initialDeviceName: UIDevice.current.initialDeviceName,
+                                                                                 deviceID: nil) else {
+            displayError()
+            return
+        }
+        
+        if let displayName = credential.displayName {
             _ = await userSession.clientProxy.setUserDisplayName(displayName)
         }
         
