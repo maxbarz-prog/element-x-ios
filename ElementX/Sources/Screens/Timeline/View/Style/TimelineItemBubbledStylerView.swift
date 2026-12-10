@@ -103,6 +103,8 @@ struct TimelineItemBubbledStylerView<Content: View>: View {
         }
     }
     
+    private static let deliveryMarkWidth: CGFloat = 22
+    
     /// The delivery mark for one of the user's own messages that nobody else has read yet, `nil` once it has been seen.
     private var pendingDeliveryStatus: TimelineDeliveryStatusView.Status? {
         guard timelineItem.isOutgoing, context.viewState.timelineKind != .pinned else { return nil }
@@ -126,17 +128,20 @@ struct TimelineItemBubbledStylerView<Content: View>: View {
                 }
                 
                 VStack(alignment: alignment, spacing: 0) {
-                    HStack(alignment: .bottom, spacing: 0) {
+                    HStack(spacing: 0) {
                         if timelineItem.isOutgoing {
                             Spacer()
                         }
                         
                         messageBubbleWithReactions
-                        
+                            // Room for the delivery mark, added outside the stack so the bubble lays out as it always has.
+                            .padding(.trailing, pendingDeliveryStatus == nil ? 0 : Self.deliveryMarkWidth)
+                    }
+                    .overlay(alignment: .bottomTrailing) {
                         if let pendingDeliveryStatus {
                             // Each of the user's messages carries its own delivery mark beside the bubble until it has been read.
                             TimelineDeliveryStatusView(deliveryStatus: pendingDeliveryStatus)
-                                .padding(.leading, 4)
+                                .padding(.bottom, 2)
                         }
                     }
                     .padding(timelineItem.isOutgoing ? .leading : .trailing, 48) // Additional padding to differentiate alignment.
