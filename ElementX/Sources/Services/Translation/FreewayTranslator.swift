@@ -4,6 +4,7 @@
 //
 
 import Foundation
+import NaturalLanguage
 import Observation
 
 /// A message as the reader should see it.
@@ -110,6 +111,8 @@ final class FreewayTranslator {
     private static let retryDelayAfterFailure: TimeInterval = 5
     
     private var cache = [Key: FreewayTranslation]()
+    /// Messages whose translation was asked for and couldn't be fetched, so their original is shown meanwhile.
+    private var unavailable = Set<Key>()
     
     /// One saved translation, as written to disk.
     private nonisolated struct StoredEntry: Codable {
@@ -131,6 +134,43 @@ final class FreewayTranslator {
     }
     @ObservationIgnored private var inFlight = [Key: Task<FreewayTranslation?, Never>]()
     @ObservationIgnored private var lastFailure: Date?
+    
+    /// What a message view should show for an incoming message right now.
+    enum Display: Equatable {
+        /// The message as written: it is in the reader's language, or no translation can be had.
+        case original
+        case translated(FreewayTranslation)
+        /// The message is in another language and its translation is on the way; the original stays hidden.
+        case pending
+    }
+    
+    func display(for text: String, into language: String, engine: String) -> Display {
+        let key = Key(text: text, language: language, engine: engine)
+        if let translation = cache[key] {
+            return translation.isSameLanguage ? .original : .translated(translation)
+        }
+        if Self.isTranslatable(text), Self.isForeign(text, to: language) == true, !unavailable.contains(key) {
+            return .pending
+        }
+        return .original
+    }
+    
+    /// Checked on the phone, with no request: `true` when the text is clearly in another language, `false` when it
+    /// is clearly in the reader's, and `nil` when it is too short or mixed to tell.
+    nonisolated static func isForeign(_ text: String, to language: String) -> Bool? {
+        guard text.count >= 12 else { return nil }
+        
+        let recognizer = NLLanguageRecognizer()
+        recognizer.processString(text)
+        guard let (detected, confidence) = recognizer.languageHypotheses(withMaximum: 1).first, confidence >= 0.8 else {
+            return nil
+        }
+        return baseLanguage(detected.rawValue) != baseLanguage(language)
+    }
+    
+    private nonisolated static func baseLanguage(_ code: String) -> String {
+        code.split(separator: "-").first.map { $0.lowercased() } ?? code.lowercased()
+    }
     
     /// A translation fetched earlier, available without waiting.
     func cachedTranslation(of text: String, into language: String, engine: String) -> FreewayTranslation? {
@@ -155,8 +195,10 @@ final class FreewayTranslator {
         
         if let translation {
             cache[key] = translation
+            unavailable.remove(key)
             scheduleSave()
         } else {
+            unavailable.insert(key)
             lastFailure = .now
         }
         return translation

@@ -14,3 +14,4 @@
 "freeway_translation_engine_standard" = "Стандартный";
 "freeway_translation_show_original" = "Показать оригинал";
 "freeway_translation_show_translation" = "Показать перевод";
+"freeway_translation_in_progress" = "Перевод…";

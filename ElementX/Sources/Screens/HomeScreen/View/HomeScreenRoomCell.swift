@@ -168,10 +168,56 @@ struct HomeScreenRoomCell: View {
     @ViewBuilder
     private var lastMessage: some View {
         if let displayedLastMessage = room.displayedLastMessage {
-            Text(displayedLastMessage)
-                .font(.compound.bodyMD)
-                .lastMessageFormatting(hasFailed: room.lastMessageState == .failed)
+            Group {
+                switch previewTranslationDisplay {
+                case .translated(let translation):
+                    Text(previewSenderPrefix + translation.text)
+                case .pending:
+                    // The preview of a message in another language stays hidden until its translation arrives.
+                    Text(previewSenderPrefix + "…")
+                case .original:
+                    Text(displayedLastMessage)
+                }
+            }
+            .font(.compound.bodyMD)
+            .lastMessageFormatting(hasFailed: room.lastMessageState == .failed)
+            .task(id: previewMessageText) { await loadPreviewTranslation() }
         }
+    }
+    
+    @AppStorage(FreewayTranslationSettings.languageKey) private var storedTranslationLanguage = FreewayTranslationSettings.automaticLanguage
+    @AppStorage(FreewayTranslationSettings.engineKey) private var translationEngine = FreewayTranslationEngine.llm.rawValue
+    
+    private var previewTargetLanguage: String {
+        FreewayTranslationSettings.targetLanguage(stored: storedTranslationLanguage)
+    }
+    
+    /// The preview as plain text, split into a leading "Name: " (shown in group chats) and the message itself.
+    private var previewParts: (prefix: String, text: String) {
+        guard let lastMessage = room.lastMessage, room.lastMessageState == nil, !room.isTombstoned else { return ("", "") }
+        let plain = String(lastMessage.characters)
+        guard !room.isDirect, let separator = plain.range(of: ": ") else { return ("", plain) }
+        return (String(plain[..<separator.upperBound]), String(plain[separator.upperBound...]))
+    }
+    
+    private var previewSenderPrefix: String {
+        previewParts.prefix
+    }
+    
+    private var previewMessageText: String {
+        previewParts.text
+    }
+    
+    private var previewTranslationDisplay: FreewayTranslator.Display {
+        guard !previewMessageText.isEmpty else { return .original }
+        return FreewayTranslator.shared.display(for: previewMessageText, into: previewTargetLanguage, engine: translationEngine)
+    }
+    
+    private func loadPreviewTranslation() async {
+        let text = previewMessageText
+        guard FreewayTranslator.isTranslatable(text),
+              FreewayTranslator.isForeign(text, to: previewTargetLanguage) != false else { return }
+        _ = await FreewayTranslator.shared.translate(text, into: previewTargetLanguage, engine: translationEngine)
     }
 }
 

@@ -48,9 +48,13 @@ struct TextRoomTimelineView: View, TextBasedRoomTimelineViewProtocol {
     }
     
     /// Read from the shared translator rather than held in this view, so it survives the timeline rebuilding its cells.
+    private var translationDisplay: FreewayTranslator.Display {
+        guard !timelineItem.isOutgoing else { return .original }
+        return FreewayTranslator.shared.display(for: timelineItem.body, into: targetLanguage, engine: engine)
+    }
+    
     private var translation: FreewayTranslation? {
-        guard !timelineItem.isOutgoing else { return nil }
-        return FreewayTranslator.shared.cachedTranslation(of: timelineItem.body, into: targetLanguage, engine: engine)
+        if case .translated(let translation) = translationDisplay { translation } else { nil }
     }
     
     var body: some View {
@@ -61,6 +65,12 @@ struct TextRoomTimelineView: View, TextBasedRoomTimelineViewProtocol {
                         FormattedBodyText(text: shownTranslation.text,
                                           trailingReservedSize: textTrailingReservedSize,
                                           boostFontSize: timelineItem.shouldBoost)
+                    } else if translationDisplay == .pending {
+                        // A message in another language is never shown as written unless the reader asks for it.
+                        FormattedBodyText(text: FreewayL10n.translationInProgress,
+                                          trailingReservedSize: textTrailingReservedSize,
+                                          boostFontSize: false)
+                            .opacity(0.6)
                     } else if let attributedString = timelineItem.content.formattedBody {
                         FormattedBodyText(attributedString: attributedString,
                                           trailingReservedSize: textTrailingReservedSize,
@@ -103,7 +113,10 @@ struct TextRoomTimelineView: View, TextBasedRoomTimelineViewProtocol {
     
     private func loadTranslation() async {
         // The user's own messages are already in a language they read.
-        guard !timelineItem.isOutgoing, FreewayTranslator.isTranslatable(timelineItem.body) else { return }
+        guard !timelineItem.isOutgoing,
+              FreewayTranslator.isTranslatable(timelineItem.body),
+              // Text that is clearly already in the reader's language needs no request at all.
+              FreewayTranslator.isForeign(timelineItem.body, to: targetLanguage) != false else { return }
         
         // A failed attempt is retried a few times, so a brief outage doesn't leave the message untranslated.
         for _ in 0..<6 {

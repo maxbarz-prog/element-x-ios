@@ -67,6 +67,11 @@ nonisolated enum FreewayL10n {
         L10n.tr("Freeway", "freeway_translation_engine_standard")
     }
     
+    /// Translating…
+    static var translationInProgress: String {
+        L10n.tr("Freeway", "freeway_translation_in_progress")
+    }
+    
     /// Show original
     static var translationShowOriginal: String {
         L10n.tr("Freeway", "freeway_translation_show_original")

@@ -14,3 +14,4 @@
 "freeway_translation_engine_standard" = "標準";
 "freeway_translation_show_original" = "原文を表示";
 "freeway_translation_show_translation" = "翻訳を表示";
+"freeway_translation_in_progress" = "翻訳中…";

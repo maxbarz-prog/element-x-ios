@@ -14,3 +14,4 @@
 "freeway_translation_engine_standard" = "标准";
 "freeway_translation_show_original" = "显示原文";
 "freeway_translation_show_translation" = "显示译文";
+"freeway_translation_in_progress" = "正在翻译…";
