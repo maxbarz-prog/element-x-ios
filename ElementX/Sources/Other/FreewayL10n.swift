@@ -77,6 +77,11 @@ nonisolated enum FreewayL10n {
         L10n.tr("Freeway", "freeway_translation_show_translation")
     }
     
+    /// Read
+    static var messageRead: String {
+        L10n.tr("Freeway", "freeway_message_read")
+    }
+    
     /// New group
     static var startChatNewGroup: String {
         L10n.tr("Freeway", "freeway_start_chat_new_group")

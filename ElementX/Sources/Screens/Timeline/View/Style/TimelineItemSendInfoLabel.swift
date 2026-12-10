@@ -17,7 +17,8 @@ extension View {
                               context: TimelineViewModel.Context) -> some View {
         modifier(TimelineItemSendInfoModifier(sendInfo: .init(timelineItem: timelineItem,
                                                               adjustedDeliveryStatus: adjustedDeliveryStatus,
-                                                              hasContentScanningFailure: hasContentScanningFailure),
+                                                              hasContentScanningFailure: hasContentScanningFailure,
+                                                              isReadByOthers: context.viewState.isReadByOthers(timelineItem)),
                                               // A gallery announces this when entering it instead.
                                               isAccessibilityHidden: timelineItem is GalleryRoomTimelineItem,
                                               context: context))
@@ -116,10 +117,17 @@ private struct TimelineItemSendInfoLabel: View {
             }
             
             if let deliveryTick = sendInfo.deliveryTick {
-                // Sits beside the time inside the bubble, as in other messengers.
-                Image(systemName: deliveryTick == .sending ? "clock" : "checkmark")
-                    .imageScale(.small)
-                    .accessibilityLabel(deliveryTick == .sending ? L10n.commonSending : L10n.commonSent)
+                // Sits beside the time inside the bubble: a clock while sending, one tick once sent, two once read.
+                HStack(spacing: -5) {
+                    Image(systemName: deliveryTick == .sending ? "clock" : "checkmark")
+                    if deliveryTick == .read {
+                        Image(systemName: "checkmark")
+                    }
+                }
+                .imageScale(.small)
+                .foregroundStyle(deliveryTick == .read ? Color.compound.iconAccentPrimary : sendInfo.foregroundStyle)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(deliveryTick.accessibilityLabel)
             }
         }
         .font(.compound.bodyXS)
@@ -139,6 +147,15 @@ private struct TimelineItemSendInfo {
     enum DeliveryTick {
         case sending
         case sent
+        case read
+        
+        var accessibilityLabel: String {
+            switch self {
+            case .sending: L10n.commonSending
+            case .sent: L10n.commonSent
+            case .read: FreewayL10n.messageRead
+            }
+        }
     }
     
     /// Describes how the content and the send info should be arranged inside a bubble
@@ -172,7 +189,8 @@ private struct TimelineItemSendInfo {
 private extension TimelineItemSendInfo {
     init(timelineItem: EventBasedTimelineItemProtocol,
          adjustedDeliveryStatus: TimelineItemDeliveryStatus?,
-         hasContentScanningFailure: Bool = false) {
+         hasContentScanningFailure: Bool = false,
+         isReadByOthers: Bool = false) {
         itemID = timelineItem.id
         localizedString = timelineItem.localizedSendInfo
         
@@ -182,6 +200,8 @@ private extension TimelineItemSendInfo {
             .sending
         } else if case .sendingFailed = adjustedDeliveryStatus {
             nil // The failure icon is shown instead.
+        } else if isReadByOthers {
+            .read
         } else {
             .sent
         }
@@ -229,6 +249,22 @@ private extension TimelineItemSendInfo {
             default:
                 .horizontal()
             }
+        }
+    }
+}
+
+extension TimelineViewState {
+    /// Whether someone else has seen one of the user's own messages: they have a read receipt on it or on
+    /// anything after it, or they have sent something since.
+    func isReadByOthers(_ timelineItem: EventBasedTimelineItemProtocol) -> Bool {
+        guard timelineItem.isOutgoing else { return false }
+        
+        let itemViewStates = timelineState.itemViewStates
+        guard let index = itemViewStates.firstIndex(where: { $0.identifier == timelineItem.id }) else { return false }
+        
+        return itemViewStates[index...].contains { viewState in
+            guard let eventItem = viewState.type.eventItem else { return false }
+            return !eventItem.isOutgoing || eventItem.properties.orderedReadReceipts.contains { $0.userID != ownUserID }
         }
     }
 }

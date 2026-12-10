@@ -91,7 +91,7 @@ nonisolated extension EventBasedTimelineItemProtocol {
         }
         if isOutgoing {
             // The delivery mark beside the time, plus the 4pt HStack spacing.
-            width += UIFontMetrics(forTextStyle: textStyle).scaledValue(for: 12) + 4
+            width += UIFontMetrics(forTextStyle: textStyle).scaledValue(for: 18) + 4
         }
         // Small visual gap between the text content and the overlaid timestamp.
         width += 4
