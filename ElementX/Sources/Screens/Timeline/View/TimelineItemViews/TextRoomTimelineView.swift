@@ -21,6 +21,8 @@ struct TextRoomTimelineView: View, TextBasedRoomTimelineViewProtocol {
     @AppStorage(FreewayTranslationSettings.languageKey) private var storedLanguage = FreewayTranslationSettings.automaticLanguage
     @AppStorage(FreewayTranslationSettings.engineKey) private var engine = FreewayTranslationEngine.llm.rawValue
     @State private var showsOriginal = false
+    /// The "Show original" link is hidden until the reader taps the message.
+    @State private var revealsOriginalToggle = false
     
     init(timelineItem: TextRoomTimelineItem, linkMetadata: OrderedDictionary<URL, LinkMetadataProviderItem> = [:]) {
         self.timelineItem = timelineItem
@@ -34,8 +36,8 @@ struct TextRoomTimelineView: View, TextBasedRoomTimelineViewProtocol {
     }
     
     private var hasTranslationToggle: Bool {
-        guard let translation else { return false }
-        return !translation.isSameLanguage
+        guard let translation, !translation.isSameLanguage else { return false }
+        return revealsOriginalToggle || showsOriginal
     }
     
     /// With a toggle under the text, the timestamp sits beside the toggle, so the text doesn't need to leave room for it.
@@ -107,6 +109,13 @@ struct TextRoomTimelineView: View, TextBasedRoomTimelineViewProtocol {
             }
         }
         // Fetches again once the room's encryption state is known and its mode changes.
+        // Simultaneous so links in the message still open on tap.
+        .simultaneousGesture(TapGesture().onEnded {
+            guard let translation, !translation.isSameLanguage else { return }
+            withAnimation(.easeInOut(duration: 0.15)) {
+                revealsOriginalToggle.toggle()
+            }
+        })
         .task(id: context?.viewState.linkPreviewsMode) { await fetchLinkPreviews() }
         .task(id: "\(targetLanguage)|\(engine)|\(timelineItem.body)") { await loadTranslation() }
     }
