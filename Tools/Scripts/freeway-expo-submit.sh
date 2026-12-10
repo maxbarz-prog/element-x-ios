@@ -109,6 +109,16 @@ prepare_expo() {
 }
 JSON
     fi
+    # Expo only treats a folder as a project if it has a package.json.
+    if [ ! -f "$EXPO_DIR/package.json" ]; then
+        cat >"$EXPO_DIR/package.json" <<JSON
+{
+  "name": "freeway",
+  "version": "1.0.0",
+  "private": true
+}
+JSON
+    fi
     cat >"$EXPO_DIR/eas.json" <<JSON
 {
   "cli": { "appVersionSource": "local" },
