@@ -117,17 +117,11 @@ private struct TimelineItemSendInfoLabel: View {
             }
             
             if let deliveryTick = sendInfo.deliveryTick {
-                // Sits beside the time inside the bubble: a clock while sending, one tick once sent, two once read.
-                HStack(spacing: -5) {
-                    Image(systemName: deliveryTick == .sending ? "clock" : "checkmark")
-                    if deliveryTick == .read {
-                        Image(systemName: "checkmark")
-                    }
-                }
-                .imageScale(.small)
-                .foregroundStyle(deliveryTick == .read ? Color.compound.iconAccentPrimary : sendInfo.foregroundStyle)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(deliveryTick.accessibilityLabel)
+                // Element's own delivery symbols, moved inside the bubble beside the time:
+                // an empty circle while sending, a ticked circle once sent, a filled one once read.
+                CompoundIcon(deliveryTick.icon, size: .xSmall, relativeTo: .compound.bodyXS)
+                    .foregroundStyle(deliveryTick == .read ? Color.compound.iconAccentPrimary : Color.compound.iconSecondary)
+                    .accessibilityLabel(deliveryTick.accessibilityLabel)
             }
         }
         .font(.compound.bodyXS)
@@ -148,6 +142,14 @@ private struct TimelineItemSendInfo {
         case sending
         case sent
         case read
+        
+        var icon: KeyPath<CompoundIcons, Image> {
+            switch self {
+            case .sending: \.circle
+            case .sent: \.checkCircle
+            case .read: \.checkCircleSolid
+            }
+        }
         
         var accessibilityLabel: String {
             switch self {
