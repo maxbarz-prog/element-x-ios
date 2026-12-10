@@ -824,6 +824,8 @@ class TimelineViewModel: TimelineViewModelType, TimelineViewModelProtocol {
             fatalError("This message should never be empty")
         }
         
+        FreewayTranslator.shared.announceOutgoingMessage(message, roomID: state.roomID)
+        
         switch mode {
         case .reply(let eventID, _, _):
             await timelineController.sendMessage(message,

@@ -61,7 +61,12 @@ final class FreewayTranslator {
     static let shared = FreewayTranslator()
     
     /// The signed-in user's access token, which the service checks against the chat server.
-    @ObservationIgnored var accessToken: String?
+    @ObservationIgnored var accessToken: String? {
+        didSet {
+            guard accessToken != nil, accessToken != oldValue else { return }
+            registerReadingLanguage()
+        }
+    }
     
     private nonisolated struct Key: Hashable, Codable {
         let text: String
@@ -85,7 +90,22 @@ final class FreewayTranslator {
         }
     }
     
-    private static let serviceURL = URL(string: "https://chat.freewaychat.com/translate/v1/translate")
+    private static let serviceBaseURL = "https://chat.freewaychat.com/translate/v1"
+    private static let serviceURL = URL(string: "\(serviceBaseURL)/translate")
+    
+    private nonisolated struct LanguageBody: Encodable {
+        let language: String
+    }
+    
+    private nonisolated struct AnnounceBody: Encodable {
+        let roomID: String
+        let text: String
+        
+        enum CodingKeys: String, CodingKey {
+            case roomID = "room_id"
+            case text
+        }
+    }
     private static let maximumLength = 4000
     private static let retryDelayAfterFailure: TimeInterval = 5
     
@@ -142,7 +162,33 @@ final class FreewayTranslator {
         return translation
     }
     
+    /// Tells the service which language this user reads in, so messages sent to them are translated before they open the chat.
+    func registerReadingLanguage() {
+        let stored = UserDefaults.standard.string(forKey: FreewayTranslationSettings.languageKey) ?? FreewayTranslationSettings.automaticLanguage
+        let language = FreewayTranslationSettings.targetLanguage(stored: stored)
+        Task { await send(LanguageBody(language: language), to: "language", method: "PUT") }
+    }
+    
+    /// Announces a message the user just sent, so the service can translate it for the chat's other members straight away.
+    func announceOutgoingMessage(_ text: String, roomID: String) {
+        guard Self.isTranslatable(text) else { return }
+        Task { await send(AnnounceBody(roomID: roomID, text: text), to: "announce", method: "POST") }
+    }
+    
     // MARK: - Private
+    
+    /// Fire-and-forget requests: nothing in the app depends on their result.
+    private func send(_ body: some Encodable & Sendable, to path: String, method: String) async {
+        guard let url = URL(string: "\(Self.serviceBaseURL)/\(path)"), let accessToken else { return }
+        
+        var request = URLRequest(url: url)
+        request.httpMethod = method
+        request.timeoutInterval = 20
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
+        request.httpBody = try? JSONEncoder().encode(body)
+        _ = try? await URLSession.shared.data(for: request)
+    }
     
     /// Writes the saved translations shortly after the last change, so a burst of new ones costs a single write.
     private func scheduleSave() {

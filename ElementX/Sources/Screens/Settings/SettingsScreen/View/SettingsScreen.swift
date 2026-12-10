@@ -33,6 +33,9 @@ struct SettingsScreen: View {
             appSettingsSection
         }
         .compoundList()
+        .onChange(of: translationLanguage) {
+            FreewayTranslator.shared.registerReadingLanguage()
+        }
         .navigationTitle(L10n.commonSettings)
         .navigationBarTitleDisplayMode(.inline)
         .toolbarVisibility(context.viewState.navigationBarVisibility, for: .navigationBar)
