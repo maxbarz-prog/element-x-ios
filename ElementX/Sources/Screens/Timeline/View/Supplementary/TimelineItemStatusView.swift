@@ -29,9 +29,8 @@ struct TimelineItemStatusView: View {
             EmptyView()
         } else if context.viewState.showReadReceipts, !timelineItem.properties.orderedReadReceipts.isEmpty {
             readReceipts
-        } else {
-            deliveryStatusBadge
         }
+        // Delivery marks sit beside each bubble instead, see `TimelineItemBubbledStylerView`.
     }
     
     @ViewBuilder

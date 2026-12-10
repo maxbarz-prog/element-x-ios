@@ -157,6 +157,37 @@ enum RoomTimelineItemType: Equatable {
         }
     }
     
+    /// The underlying item when it represents an event (a message, sticker, poll…), `nil` for separators and other virtual items.
+    var eventItem: EventBasedTimelineItemProtocol? {
+        switch self {
+        case .text(let item as RoomTimelineItemProtocol),
+             .separator(let item as RoomTimelineItemProtocol),
+             .image(let item as RoomTimelineItemProtocol),
+             .video(let item as RoomTimelineItemProtocol),
+             .audio(let item as RoomTimelineItemProtocol),
+             .file(let item as RoomTimelineItemProtocol),
+             .gallery(let item as RoomTimelineItemProtocol),
+             .emote(let item as RoomTimelineItemProtocol),
+             .notice(let item as RoomTimelineItemProtocol),
+             .redacted(let item as RoomTimelineItemProtocol),
+             .encrypted(let item as RoomTimelineItemProtocol),
+             .readMarker(let item as RoomTimelineItemProtocol),
+             .paginationIndicator(let item as RoomTimelineItemProtocol),
+             .sticker(let item as RoomTimelineItemProtocol),
+             .unsupported(let item as RoomTimelineItemProtocol),
+             .timelineStart(let item as RoomTimelineItemProtocol),
+             .state(let item as RoomTimelineItemProtocol),
+             .group(let item as RoomTimelineItemProtocol),
+             .location(let item as RoomTimelineItemProtocol),
+             .poll(let item as RoomTimelineItemProtocol),
+             .voice(let item as RoomTimelineItemProtocol),
+             .callInvite(let item as RoomTimelineItemProtocol),
+             .callNotification(let item as RoomTimelineItemProtocol),
+             .liveLocation(let item as RoomTimelineItemProtocol):
+            return item as? EventBasedTimelineItemProtocol
+        }
+    }
+    
     /// The timestamp of the item if available.
     /// Returns the separator date for `.separator`, the event timestamp for all event-based
     /// items, the timestamp of the first event inside a `.group`, and `nil` for virtual items
