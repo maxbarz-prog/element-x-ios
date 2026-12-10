@@ -14,7 +14,6 @@ struct SettingsScreen: View {
     @Bindable var context: SettingsScreenViewModel.Context
     
     @AppStorage(FreewayTranslationSettings.languageKey) private var translationLanguage = FreewayTranslationSettings.automaticLanguage
-    @AppStorage(FreewayTranslationSettings.engineKey) private var translationEngine = FreewayTranslationEngine.standard.rawValue
     
     var body: some View {
         Form {
@@ -165,11 +164,6 @@ struct SettingsScreen: View {
                                     icon: \.public),
                     kind: .picker(selection: $translationLanguage,
                                   items: translationLanguageItems))
-            
-            ListRow(label: .default(title: FreewayL10n.translationEngine,
-                                    icon: \.chat),
-                    kind: .picker(selection: $translationEngine,
-                                  items: FreewayTranslationEngine.allCases.map { (title: $0.name, tag: $0.rawValue) }))
         } header: {
             Text(FreewayL10n.translationTitle)
                 .compoundListSectionHeader()

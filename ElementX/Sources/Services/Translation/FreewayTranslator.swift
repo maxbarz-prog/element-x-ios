@@ -75,10 +75,10 @@ final class FreewayTranslator {
         let engine: String
     }
     
+    /// The server picks the translation engine; the app only says what to translate and into which language.
     private nonisolated struct RequestBody: Encodable {
         let text: String
         let target: String
-        let engine: String
     }
     
     private nonisolated struct ResponseBody: Decodable {
@@ -271,7 +271,7 @@ final class FreewayTranslator {
         request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
         
         do {
-            request.httpBody = try JSONEncoder().encode(RequestBody(text: key.text, target: key.language, engine: key.engine))
+            request.httpBody = try JSONEncoder().encode(RequestBody(text: key.text, target: key.language))
             let (data, response) = try await URLSession.shared.data(for: request)
             guard (response as? HTTPURLResponse)?.statusCode == 200 else {
                 MXLog.error("Translation service returned an error.")
