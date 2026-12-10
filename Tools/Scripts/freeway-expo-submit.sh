@@ -139,9 +139,14 @@ main() {
 
     say "Handing the app to Expo. It may ask you to log in to Expo and to your Apple account; answer its questions."
     cd "$EXPO_DIR" || fail "could not open $EXPO_DIR."
-    npx --yes eas-cli@latest submit --platform ios --profile production --path "$IPA" 2>&1 | tee -a "$LOG"
-    if [ "${PIPESTATUS[0]}" -ne 0 ]; then
-        fail "Expo could not submit the app."
+    # Run Expo in a real terminal session (script) so it can ask its questions; piping its output makes it think nobody is there.
+    EXPO_LOG="$OUTPUT_DIR/expo.log"
+    rm -f "$EXPO_LOG"
+    script -q "$EXPO_LOG" npx --yes eas-cli@latest submit --platform ios --profile production --path "$IPA"
+    if grep -q -i -E "submit command failed|Error:" "$EXPO_LOG"; then
+        tail -n 60 "$EXPO_LOG" >"$ERRORS_FILE"
+        printf '\nSTOPPED: Expo could not submit the app.\nSend back %s\n' "$ERRORS_FILE" >&2
+        exit 1
     fi
     say "Done. The build appears under TestFlight in App Store Connect after Apple processes it (usually 10 to 30 minutes)."
 }
