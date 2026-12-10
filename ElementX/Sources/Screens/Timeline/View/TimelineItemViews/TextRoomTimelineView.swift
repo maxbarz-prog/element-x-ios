@@ -20,7 +20,6 @@ struct TextRoomTimelineView: View, TextBasedRoomTimelineViewProtocol {
     
     @AppStorage(FreewayTranslationSettings.languageKey) private var storedLanguage = FreewayTranslationSettings.automaticLanguage
     @AppStorage(FreewayTranslationSettings.engineKey) private var engine = FreewayTranslationEngine.llm.rawValue
-    @State private var translation: FreewayTranslation?
     @State private var showsOriginal = false
     
     init(timelineItem: TextRoomTimelineItem, linkMetadata: OrderedDictionary<URL, LinkMetadataProviderItem> = [:]) {
@@ -36,6 +35,12 @@ struct TextRoomTimelineView: View, TextBasedRoomTimelineViewProtocol {
     
     private var targetLanguage: String {
         FreewayTranslationSettings.targetLanguage(stored: storedLanguage)
+    }
+    
+    /// Read from the shared translator rather than held in this view, so it survives the timeline rebuilding its cells.
+    private var translation: FreewayTranslation? {
+        guard !timelineItem.isOutgoing else { return nil }
+        return FreewayTranslator.shared.cachedTranslation(of: timelineItem.body, into: targetLanguage, engine: engine)
     }
     
     var body: some View {
@@ -86,8 +91,14 @@ struct TextRoomTimelineView: View, TextBasedRoomTimelineViewProtocol {
     
     private func loadTranslation() async {
         // The user's own messages are already in a language they read.
-        guard !timelineItem.isOutgoing else { return }
-        translation = await FreewayTranslator.shared.translate(timelineItem.body, into: targetLanguage, engine: engine)
+        guard !timelineItem.isOutgoing, FreewayTranslator.isTranslatable(timelineItem.body) else { return }
+        
+        // A failed attempt is retried a few times, so a brief outage doesn't leave the message untranslated.
+        for _ in 0..<6 {
+            let translation = await FreewayTranslator.shared.translate(timelineItem.body, into: targetLanguage, engine: engine)
+            if translation != nil || Task.isCancelled { return }
+            try? await Task.sleep(for: .seconds(10))
+        }
     }
     
     private func fetchLinkPreviews() async {

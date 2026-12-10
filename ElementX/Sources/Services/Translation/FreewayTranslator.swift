@@ -4,6 +4,7 @@
 //
 
 import Foundation
+import Observation
 
 /// A message as the reader should see it.
 nonisolated struct FreewayTranslation: Equatable {
@@ -52,11 +53,15 @@ nonisolated enum FreewayTranslationSettings {
 }
 
 /// Translates incoming messages through the Freeway translation service and remembers the results.
+///
+/// Views read finished translations straight from here, so a message shows its translation however often its
+/// view is rebuilt, and updates the moment a slow translation arrives.
+@Observable
 final class FreewayTranslator {
     static let shared = FreewayTranslator()
     
     /// The signed-in user's access token, which the service checks against the chat server.
-    var accessToken: String?
+    @ObservationIgnored var accessToken: String?
     
     private nonisolated struct Key: Hashable {
         let text: String
@@ -82,11 +87,11 @@ final class FreewayTranslator {
     
     private static let serviceURL = URL(string: "https://chat.freewaychat.com/translate/v1/translate")
     private static let maximumLength = 4000
-    private static let retryDelayAfterFailure: TimeInterval = 30
+    private static let retryDelayAfterFailure: TimeInterval = 5
     
     private var cache = [Key: FreewayTranslation]()
-    private var inFlight = [Key: Task<FreewayTranslation?, Never>]()
-    private var lastFailure: Date?
+    @ObservationIgnored private var inFlight = [Key: Task<FreewayTranslation?, Never>]()
+    @ObservationIgnored private var lastFailure: Date?
     
     /// A translation fetched earlier, available without waiting.
     func cachedTranslation(of text: String, into language: String, engine: String) -> FreewayTranslation? {
@@ -119,7 +124,8 @@ final class FreewayTranslator {
     
     // MARK: - Private
     
-    private static func isTranslatable(_ text: String) -> Bool {
+    /// Whether there is anything in the text worth sending for translation.
+    static func isTranslatable(_ text: String) -> Bool {
         text.count <= maximumLength && text.contains(where: \.isLetter)
     }
     
@@ -128,7 +134,8 @@ final class FreewayTranslator {
         
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
-        request.timeoutInterval = 20
+        // The first translation into a language can take several seconds while the engine warms up.
+        request.timeoutInterval = 60
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
         
