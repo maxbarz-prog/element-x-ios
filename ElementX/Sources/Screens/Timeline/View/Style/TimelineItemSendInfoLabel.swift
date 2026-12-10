@@ -17,8 +17,7 @@ extension View {
                               context: TimelineViewModel.Context) -> some View {
         modifier(TimelineItemSendInfoModifier(sendInfo: .init(timelineItem: timelineItem,
                                                               adjustedDeliveryStatus: adjustedDeliveryStatus,
-                                                              hasContentScanningFailure: hasContentScanningFailure,
-                                                              isReadByOthers: context.viewState.isReadByOthers(timelineItem)),
+                                                              hasContentScanningFailure: hasContentScanningFailure),
                                               // A gallery announces this when entering it instead.
                                               isAccessibilityHidden: timelineItem is GalleryRoomTimelineItem,
                                               context: context))
@@ -115,14 +114,6 @@ private struct TimelineItemSendInfoLabel: View {
                     .accessibilityLabel(statusIconAccessibilityLabel ?? "")
                     .accessibilityHidden(statusIconAccessibilityLabel == nil)
             }
-            
-            if let deliveryTick = sendInfo.deliveryTick {
-                // Element's own delivery symbols in their original grey, moved inside the bubble beside the time:
-                // an empty circle while sending and a ticked circle once sent.
-                CompoundIcon(deliveryTick.icon, size: .xSmall, relativeTo: .compound.bodyXS)
-                    .foregroundStyle(Color.compound.iconSecondary)
-                    .accessibilityLabel(deliveryTick.accessibilityLabel)
-            }
         }
         .font(.compound.bodyXS)
         .foregroundStyle(sendInfo.foregroundStyle)
@@ -137,29 +128,6 @@ private struct TimelineItemSendInfo {
         case encryptionForwarder(TimelineItemKeyForwarder)
     }
     
-    /// The delivery mark shown next to the time on the user's own messages.
-    enum DeliveryTick {
-        case sending
-        case sent
-        case read
-        
-        var icon: KeyPath<CompoundIcons, Image> {
-            switch self {
-            case .sending: \.circle
-            case .sent: \.checkCircle
-            case .read: \.checkCircle // Reading is shown by Element's avatar marker under the message instead.
-            }
-        }
-        
-        var accessibilityLabel: String {
-            switch self {
-            case .sending: L10n.commonSending
-            case .sent: L10n.commonSent
-            case .read: FreewayL10n.messageRead
-            }
-        }
-    }
-    
     /// Describes how the content and the send info should be arranged inside a bubble
     enum LayoutType {
         case horizontal(spacing: CGFloat = 4)
@@ -171,7 +139,6 @@ private struct TimelineItemSendInfo {
     let itemID: TimelineItemIdentifier
     let localizedString: String
     var status: Status?
-    var deliveryTick: DeliveryTick?
     let layoutType: LayoutType
     
     var foregroundStyle: Color {
@@ -191,22 +158,9 @@ private struct TimelineItemSendInfo {
 private extension TimelineItemSendInfo {
     init(timelineItem: EventBasedTimelineItemProtocol,
          adjustedDeliveryStatus: TimelineItemDeliveryStatus?,
-         hasContentScanningFailure: Bool = false,
-         isReadByOthers: Bool = false) {
+         hasContentScanningFailure: Bool = false) {
         itemID = timelineItem.id
         localizedString = timelineItem.localizedSendInfo
-        
-        deliveryTick = if !timelineItem.isOutgoing {
-            nil
-        } else if case .sending = adjustedDeliveryStatus {
-            .sending
-        } else if case .sendingFailed = adjustedDeliveryStatus {
-            nil // The failure icon is shown instead.
-        } else if isReadByOthers {
-            .read
-        } else {
-            .sent
-        }
         
         status = if case .sendingFailed = adjustedDeliveryStatus {
             .sendingFailed
@@ -251,22 +205,6 @@ private extension TimelineItemSendInfo {
             default:
                 .horizontal()
             }
-        }
-    }
-}
-
-extension TimelineViewState {
-    /// Whether someone else has seen one of the user's own messages: they have a read receipt on it or on
-    /// anything after it, or they have sent something since.
-    func isReadByOthers(_ timelineItem: EventBasedTimelineItemProtocol) -> Bool {
-        guard timelineItem.isOutgoing else { return false }
-        
-        let itemViewStates = timelineState.itemViewStates
-        guard let index = itemViewStates.firstIndex(where: { $0.identifier == timelineItem.id }) else { return false }
-        
-        return itemViewStates[index...].contains { viewState in
-            guard let eventItem = viewState.type.eventItem else { return false }
-            return !eventItem.isOutgoing || eventItem.properties.orderedReadReceipts.contains { $0.userID != ownUserID }
         }
     }
 }

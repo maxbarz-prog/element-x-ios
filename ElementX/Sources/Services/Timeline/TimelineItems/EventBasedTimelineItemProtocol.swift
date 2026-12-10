@@ -89,10 +89,6 @@ nonisolated extension EventBasedTimelineItemProtocol {
             width += iconSize + 4
             height = max(height, iconSize)
         }
-        if isOutgoing {
-            // The delivery mark beside the time, plus the 4pt HStack spacing.
-            width += UIFontMetrics(forTextStyle: textStyle).scaledValue(for: 18) + 4
-        }
         // Small visual gap between the text content and the overlaid timestamp.
         width += 4
         return CGSize(width: ceil(width), height: ceil(height))

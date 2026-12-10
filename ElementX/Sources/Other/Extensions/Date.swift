@@ -15,7 +15,7 @@ extension Date {
         
         if calendar.isDateInToday(self) {
             // Just the time if it was today.
-            return formatted(date: .omitted, time: .shortened)
+            return formattedTime()
         } else if calendar.isDateInYesterday(self) {
             // Simply "Yesterday" if it was yesterday.
             guard let yesterday = Calendar.current.date(byAdding: .day, value: -1, to: Date()) else { fatalError() }
@@ -76,7 +76,14 @@ extension Date {
     
     /// The date formatted as just the time, for use in timeline items specifically.
     nonisolated func formattedTime() -> String {
-        formatted(date: .omitted, time: .shortened)
+        formatted(Self.twentyFourHourTimeStyle)
+    }
+    
+    /// The time in the user's locale but always on the 24-hour clock, so there is no AM/PM taking up room.
+    private nonisolated static var twentyFourHourTimeStyle: Date.FormatStyle {
+        var components = Locale.Components(locale: .current)
+        components.hourCycle = .zeroToTwentyThree
+        return Date.FormatStyle(date: .omitted, time: .shortened).locale(Locale(components: components))
     }
     
     /// A fixed date used for mocks, previews etc.
