@@ -7,7 +7,7 @@ import Foundation
 import Observation
 
 /// A message as the reader should see it.
-nonisolated struct FreewayTranslation: Equatable {
+nonisolated struct FreewayTranslation: Equatable, Codable {
     let text: String
     /// The message was already in the reader's language, so it is shown as written.
     let isSameLanguage: Bool
@@ -63,7 +63,7 @@ final class FreewayTranslator {
     /// The signed-in user's access token, which the service checks against the chat server.
     @ObservationIgnored var accessToken: String?
     
-    private nonisolated struct Key: Hashable {
+    private nonisolated struct Key: Hashable, Codable {
         let text: String
         let language: String
         let engine: String
@@ -90,6 +90,25 @@ final class FreewayTranslator {
     private static let retryDelayAfterFailure: TimeInterval = 5
     
     private var cache = [Key: FreewayTranslation]()
+    
+    /// One saved translation, as written to disk.
+    private nonisolated struct StoredEntry: Codable {
+        let key: Key
+        let translation: FreewayTranslation
+    }
+    
+    /// Translations are kept on the phone so a message is only ever fetched once, even across app launches.
+    private static let storeURL = URL.cachesDirectory.appending(path: "FreewayTranslations.json")
+    private static let maximumStoredEntries = 5000
+    @ObservationIgnored private var saveTask: Task<Void, Never>?
+    
+    init() {
+        guard let data = try? Data(contentsOf: Self.storeURL),
+              let entries = try? JSONDecoder().decode([StoredEntry].self, from: data) else { return }
+        for entry in entries {
+            cache[entry.key] = entry.translation
+        }
+    }
     @ObservationIgnored private var inFlight = [Key: Task<FreewayTranslation?, Never>]()
     @ObservationIgnored private var lastFailure: Date?
     
@@ -116,6 +135,7 @@ final class FreewayTranslator {
         
         if let translation {
             cache[key] = translation
+            scheduleSave()
         } else {
             lastFailure = .now
         }
@@ -123,6 +143,22 @@ final class FreewayTranslator {
     }
     
     // MARK: - Private
+    
+    /// Writes the saved translations shortly after the last change, so a burst of new ones costs a single write.
+    private func scheduleSave() {
+        saveTask?.cancel()
+        saveTask = Task {
+            try? await Task.sleep(for: .seconds(2))
+            guard !Task.isCancelled else { return }
+            
+            let entries = cache.suffix(Self.maximumStoredEntries).map { StoredEntry(key: $0.key, translation: $0.value) }
+            let storeURL = Self.storeURL
+            await Task.detached(priority: .utility) {
+                guard let data = try? JSONEncoder().encode(entries) else { return }
+                try? data.write(to: storeURL, options: .atomic)
+            }.value
+        }
+    }
     
     /// Whether there is anything in the text worth sending for translation.
     static func isTranslatable(_ text: String) -> Bool {
