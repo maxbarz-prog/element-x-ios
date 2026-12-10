@@ -26,6 +26,10 @@ PATH="/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:$PATH"
 export PATH
 
 main() {
+    if [ "$MODE" = "shot" ]; then
+        take_screenshots
+        return
+    fi
     check_requirements
     if [ -f "$SCRIPT_DIR/../../project.yml" ]; then
         use_local_source
@@ -36,6 +40,9 @@ main() {
     if [ "$MODE" = "phone" ]; then
         build_app 'generic/platform=iOS' -allowProvisioningUpdates
         install_on_phone
+    elif [ "$MODE" = "screenshots" ]; then
+        build_app 'generic/platform=iOS Simulator' ARCHS="$(uname -m)" ONLY_ACTIVE_ARCH=NO
+        launch_for_screenshots
     else
         build_app 'generic/platform=iOS Simulator' ARCHS="$(uname -m)" ONLY_ACTIVE_ARCH=NO
         launch_on_two_simulators
@@ -215,6 +222,72 @@ launch_on_two_simulators() {
 
     say "Done. Freeway is running on two simulated iPhones."
     echo "Sign in to freewaychat.com with a different test account on each."
+}
+
+# Prints the ID of an available simulator whose name matches $1 (a grep pattern),
+# creating one from the newest matching device type if none exists.
+simulator_matching() {
+    found=$(xcrun simctl list devices available \
+        | grep -E "$1" \
+        | sed -E 's/.*\(([0-9A-Fa-f-]{36})\).*/\1/' \
+        | grep -E '^[0-9A-Fa-f-]{36}$' \
+        | head -n 1)
+    if [ -z "$found" ]; then
+        # Lines look like: "iPhone 17 Pro Max (com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro-Max)"
+        type_line=$(xcrun simctl list devicetypes | grep -E "$1" | tail -n 1)
+        type_name=$(echo "$type_line" | sed -E 's/ \(com\.apple.*//')
+        type_id=$(echo "$type_line" | sed -E 's/.*\((com\.apple[^)]*)\).*/\1/')
+        if [ -n "$type_id" ]; then
+            found=$(xcrun simctl create "$type_name" "$type_id" 2>/dev/null)
+        fi
+    fi
+    echo "$found"
+}
+
+# Opens Freeway on the two screen sizes the App Store asks for, with a tidy status bar.
+launch_for_screenshots() {
+    products="$BUILD_DIR/Build/Products/Debug-iphonesimulator"
+    app_path=$(find "$products" -maxdepth 1 -name '*.app' | head -n 1)
+    [ -n "$app_path" ] || fail "the build finished but no app was found in $products."
+    bundle_id=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app_path/Info.plist")
+
+    iphone_id=$(simulator_matching 'iPhone [0-9]+ Pro Max')
+    ipad_id=$(simulator_matching 'iPad Pro 13')
+    [ -n "$iphone_id" ] || fail "no iPhone Pro Max simulator is available. Fix: Xcode > Settings > Components, add the latest iOS simulator."
+
+    say "Starting the screenshot simulators"
+    open_simulator_app
+    for device_id in "$iphone_id" "$ipad_id"; do
+        [ -n "$device_id" ] || continue
+        xcrun simctl boot "$device_id" 2>/dev/null
+        xcrun simctl bootstatus "$device_id" -b >/dev/null || fail "simulator $device_id did not start."
+        xcrun simctl status_bar "$device_id" override --time 9:41 --dataNetwork wifi --wifiMode active --wifiBars 3 \
+            --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100 2>/dev/null
+        xcrun simctl uninstall "$device_id" "$bundle_id" 2>/dev/null
+        xcrun simctl install "$device_id" "$app_path" || fail "could not install the app on simulator $device_id."
+        xcrun simctl launch "$device_id" "$bundle_id" || fail "could not launch the app on simulator $device_id."
+    done
+
+    say "Done. Freeway is open on a big iPhone and a big iPad."
+    if [ -z "$ipad_id" ]; then
+        echo "(No iPad simulator was found, so only the iPhone is open.)"
+    fi
+    echo "Sign in with the demo account, open the screen you want, then run:"
+    echo "  bash \"$SCRIPT_DIR/freeway-simulator.sh\" shot"
+}
+
+# Saves a full-size screenshot of every running simulator to ~/Downloads/freeway-screenshots.
+take_screenshots() {
+    out_dir="$HOME/Downloads/freeway-screenshots"
+    mkdir -p "$out_dir"
+    stamp=$(date +%H%M%S)
+    # Lines look like: "    iPhone 17 Pro Max (A1B2C3D4-....) (Booted)"
+    xcrun simctl list devices booted | grep -E '\(Booted\)' | while read -r line; do
+        device_id=$(echo "$line" | sed -E 's/.*\(([0-9A-Fa-f-]{36})\).*/\1/')
+        name=$(echo "$line" | sed -E 's/ \([0-9A-Fa-f-]{36}\).*//' | tr ' ' '-')
+        xcrun simctl io "$device_id" screenshot "$out_dir/$name-$stamp.png" >/dev/null 2>&1 \
+            && echo "Saved $out_dir/$name-$stamp.png"
+    done
 }
 
 main
