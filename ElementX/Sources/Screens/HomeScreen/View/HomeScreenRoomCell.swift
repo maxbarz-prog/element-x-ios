@@ -186,7 +186,7 @@ struct HomeScreenRoomCell: View {
     }
     
     @AppStorage(FreewayTranslationSettings.languageKey) private var storedTranslationLanguage = FreewayTranslationSettings.automaticLanguage
-    @AppStorage(FreewayTranslationSettings.engineKey) private var translationEngine = FreewayTranslationEngine.llm.rawValue
+    @AppStorage(FreewayTranslationSettings.engineKey) private var translationEngine = FreewayTranslationEngine.standard.rawValue
     
     private var previewTargetLanguage: String {
         FreewayTranslationSettings.targetLanguage(stored: storedTranslationLanguage)

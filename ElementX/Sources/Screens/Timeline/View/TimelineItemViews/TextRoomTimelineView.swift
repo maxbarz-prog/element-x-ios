@@ -19,7 +19,7 @@ struct TextRoomTimelineView: View, TextBasedRoomTimelineViewProtocol {
     @State private var linkMetadata: OrderedDictionary<URL, LinkMetadataProviderItem>
     
     @AppStorage(FreewayTranslationSettings.languageKey) private var storedLanguage = FreewayTranslationSettings.automaticLanguage
-    @AppStorage(FreewayTranslationSettings.engineKey) private var engine = FreewayTranslationEngine.llm.rawValue
+    @AppStorage(FreewayTranslationSettings.engineKey) private var engine = FreewayTranslationEngine.standard.rawValue
     @State private var showsOriginal = false
     /// The "Show original" link is hidden until the reader taps the message.
     @State private var revealsOriginalToggle = false

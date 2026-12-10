@@ -14,7 +14,7 @@ struct SettingsScreen: View {
     @Bindable var context: SettingsScreenViewModel.Context
     
     @AppStorage(FreewayTranslationSettings.languageKey) private var translationLanguage = FreewayTranslationSettings.automaticLanguage
-    @AppStorage(FreewayTranslationSettings.engineKey) private var translationEngine = FreewayTranslationEngine.llm.rawValue
+    @AppStorage(FreewayTranslationSettings.engineKey) private var translationEngine = FreewayTranslationEngine.standard.rawValue
     
     var body: some View {
         Form {
