@@ -47,6 +47,11 @@ class TimelineController: TimelineControllerProtocol {
     
     let allowedGalleryItemTypes: [TimelineAllowedGalleryItemType]?
     
+    /// How many unread messages the chat had when it was opened, so the "New" line can stay above the first of them.
+    private let unreadCountWhenOpened: Int
+    /// The first message that was unread when the chat was opened, once it has loaded.
+    private var firstUnreadItemID: TimelineItemIdentifier?
+    
     init(roomProxy: JoinedRoomProxyProtocol,
          timelineProxy: TimelineProxyProtocol,
          initialFocussedEventID: String?,
@@ -56,6 +61,7 @@ class TimelineController: TimelineControllerProtocol {
          allowedGalleryItemTypes: [TimelineAllowedGalleryItemType]? = nil) {
         self.allowedGalleryItemTypes = allowedGalleryItemTypes
         self.roomProxy = roomProxy
+        unreadCountWhenOpened = Int(roomProxy.infoPublisher.value.unreadMessagesCount)
         liveTimeline = timelineProxy
         liveTimelineItemProvider = timelineProxy.timelineItemProvider
         self.timelineItemFactory = timelineItemFactory
@@ -528,6 +534,8 @@ class TimelineController: TimelineControllerProtocol {
             return newTimelineItems
         }.value
         
+        newTimelineItems = placeReadMarker(in: newTimelineItems)
+        
         // Kept while idle too, so the indicator doesn't flash between pages until the start of the timeline.
         switch paginationState.backward {
         case .idle, .paginating:
@@ -547,6 +555,31 @@ class TimelineController: TimelineControllerProtocol {
         
         callbacks.send(.updatedTimelineItems(timelineItems: newTimelineItems, isSwitchingTimelines: isNewTimeline))
         self.paginationState = paginationState
+    }
+    
+    /// Element moves its "New" line as soon as the chat is marked read, which left it just above the newest message.
+    /// Freeway places it once, above the first message that was unread when the chat was opened, and keeps it there.
+    private func placeReadMarker(in items: [RoomTimelineItemProtocol]) -> [RoomTimelineItemProtocol] {
+        var items = items.filter { !($0 is ReadMarkerRoomTimelineItem) }
+        guard unreadCountWhenOpened > 0 else { return items }
+        
+        if firstUnreadItemID == nil {
+            var remaining = unreadCountWhenOpened
+            for item in items.reversed() {
+                guard let event = item as? EventBasedTimelineItemProtocol, !event.isOutgoing else { continue }
+                remaining -= 1
+                if remaining == 0 {
+                    firstUnreadItemID = item.id
+                    break
+                }
+            }
+            // Not enough of the chat has loaded yet to reach the first unread message; tried again on the next update.
+            guard firstUnreadItemID != nil else { return items }
+        }
+        
+        guard let index = items.firstIndex(where: { $0.id == firstUnreadItemID }) else { return items }
+        items.insert(ReadMarkerRoomTimelineItem(id: .virtual(uniqueID: .init("freeway-read-marker"))), at: index)
+        return items
     }
     
     private nonisolated func buildTimelineItem(for itemProxy: TimelineItemProxy,
