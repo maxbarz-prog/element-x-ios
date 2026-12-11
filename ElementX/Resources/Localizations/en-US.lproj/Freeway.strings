@@ -26,3 +26,4 @@
 "freeway_contact_link_paste" = "Paste a link";
 "freeway_message_read" = "Read";
 "freeway_translation_in_progress" = "Translating…";
+"freeway_onboarding_agreement" = "By continuing, you agree to Freeway's [Terms](https://freewaychat.com/terms) and [Privacy Policy](https://freewaychat.com/privacy), including AI translation of your messages.";

@@ -37,6 +37,11 @@ nonisolated enum FreewayL10n {
         L10n.tr("Freeway", "freeway_onboarding_sign_in_with_password")
     }
     
+    /// By continuing, you agree to Freeway's Terms and Privacy Policy, including AI translation of your messages. (Markdown, with links.)
+    static var onboardingAgreement: String {
+        L10n.tr("Freeway", "freeway_onboarding_agreement")
+    }
+    
     /// Translation
     static var translationTitle: String {
         L10n.tr("Freeway", "freeway_translation_title")

@@ -15,3 +15,4 @@
 "freeway_translation_show_original" = "원문 보기";
 "freeway_translation_show_translation" = "번역 보기";
 "freeway_translation_in_progress" = "번역 중…";
+"freeway_onboarding_agreement" = "계속하면 AI 메시지 번역을 포함한 Freeway의 [이용약관](https://freewaychat.com/terms) 및 [개인정보처리방침](https://freewaychat.com/privacy)에 동의하게 됩니다.";

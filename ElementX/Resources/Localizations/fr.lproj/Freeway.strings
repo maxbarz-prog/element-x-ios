@@ -15,3 +15,4 @@
 "freeway_translation_show_original" = "Voir l'original";
 "freeway_translation_show_translation" = "Voir la traduction";
 "freeway_translation_in_progress" = "Traduction…";
+"freeway_onboarding_agreement" = "En continuant, tu acceptes les [Conditions](https://freewaychat.com/terms) et la [Politique de confidentialité](https://freewaychat.com/privacy) de Freeway, y compris la traduction de tes messages par IA.";

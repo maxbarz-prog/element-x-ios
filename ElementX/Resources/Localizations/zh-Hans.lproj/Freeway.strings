@@ -15,3 +15,4 @@
 "freeway_translation_show_original" = "显示原文";
 "freeway_translation_show_translation" = "显示译文";
 "freeway_translation_in_progress" = "正在翻译…";
+"freeway_onboarding_agreement" = "继续即表示你同意 Freeway 的[条款](https://freewaychat.com/terms)和[隐私政策](https://freewaychat.com/privacy),包括使用 AI 翻译你的消息。";

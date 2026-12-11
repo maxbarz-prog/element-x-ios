@@ -15,3 +15,4 @@
 "freeway_translation_show_original" = "عرض الأصل";
 "freeway_translation_show_translation" = "عرض الترجمة";
 "freeway_translation_in_progress" = "جارٍ الترجمة…";
+"freeway_onboarding_agreement" = "بالمتابعة، فإنك توافق على [الشروط](https://freewaychat.com/terms) و[سياسة الخصوصية](https://freewaychat.com/privacy) الخاصة بـ Freeway، بما في ذلك ترجمة رسائلك بالذكاء الاصطناعي.";

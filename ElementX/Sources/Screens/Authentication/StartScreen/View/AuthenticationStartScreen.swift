@@ -131,6 +131,9 @@ struct AuthenticationStartScreen: View {
             .buttonStyle(.compound(.tertiary))
             .accessibilityIdentifier(A11yIdentifiers.authenticationStartScreen.signIn)
             
+            // Agreeing is implied by continuing: no checkbox, no extra step.
+            agreementText
+            
             if context.viewState.mode != .addAccount {
                 versionText
                     .font(.compound.bodySM)
@@ -148,6 +151,17 @@ struct AuthenticationStartScreen: View {
         }
         .padding(.horizontal, verticalSizeClass == .compact ? 128 : 24)
         .readableFrame()
+    }
+    
+    /// Small print linking the terms and privacy policy, with tappable links.
+    var agreementText: some View {
+        let markdown = FreewayL10n.onboardingAgreement
+        return Text((try? AttributedString(markdown: markdown)) ?? AttributedString(markdown))
+            .font(.compound.bodySM)
+            .foregroundStyle(.compound.textSecondary)
+            .tint(.compound.textPrimary)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
     }
     
     var versionText: Text {
