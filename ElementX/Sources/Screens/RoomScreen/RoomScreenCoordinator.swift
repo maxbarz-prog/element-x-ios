@@ -47,8 +47,6 @@ enum RoomScreenCoordinatorAction {
     case presentThreadList
     case presentThread(threadRootEventID: String, focussedEventID: String?)
     case presentRoom(roomID: String, via: [String])
-    case presentReportRoom
-    case leftRoom
 }
 
 final class RoomScreenCoordinator: CoordinatorProtocol {
@@ -201,10 +199,6 @@ final class RoomScreenCoordinator: CoordinatorProtocol {
                     Task { [weak self] in await self?.timelineViewModel.stopLiveLocationSharing() }
                 case .displayLiveLocation:
                     actionsSubject.send(.presentLiveLocationViewer(sender: nil, initialLiveLocationShare: nil))
-                case .displayReportRoom:
-                    actionsSubject.send(.presentReportRoom)
-                case .leftRoom:
-                    actionsSubject.send(.leftRoom)
                 }
             }
             .store(in: &cancellables)

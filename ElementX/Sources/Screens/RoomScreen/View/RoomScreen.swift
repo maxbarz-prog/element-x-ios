@@ -343,7 +343,7 @@ struct RoomScreen: View {
             }
         }
         
-        // Freeway offers voice calls only (video uses too much server data), next to a ⋯ menu for the chat.
+        // Freeway offers voice calls only (video uses too much server data), using Element's own calling.
         if context.viewState.isVoiceCallingEnabled, !context.viewState.isParticipatingInOngoingCall {
             ToolbarItem(placement: .primaryAction) {
                 Button { context.send(viewAction: .displayCall(isVoiceCall: true)) } label: {
@@ -353,10 +353,7 @@ struct RoomScreen: View {
                 .disabled(!context.viewState.canJoinCall)
             }
         }
-        
-        ToolbarItem(placement: .primaryAction) {
-            FreewayChatMenu(context: context)
-        }
+
         
         if context.viewState.roomThreadListEnabled {
             if #available(iOS 26, *) {

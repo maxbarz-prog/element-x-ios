@@ -104,14 +104,6 @@ class RoomScreenViewModel: RoomScreenViewModelType, RoomScreenViewModelProtocol 
             case .resolveVerificationViolation(let userID):
                 Task { await resolveIdentityVerificationViolation(userID) }
             }
-        case .toggleMute:
-            Task { await toggleMute() }
-        case .blockDMRecipient:
-            Task { await blockDMRecipient() }
-        case .reportRoom:
-            actionsSubject.send(.displayReportRoom)
-        case .leaveRoom:
-            Task { await leaveRoom() }
         case .acceptKnock(let eventID):
             Task { await acceptKnock(eventID: eventID) }
         case .dismissKnockRequests:
@@ -343,46 +335,6 @@ class RoomScreenViewModel: RoomScreenViewModelType, RoomScreenViewModelProtocol 
         }
     }
     
-    // MARK: - ⋯ menu
-    
-    private func toggleMute() async {
-        let notificationSettings = clientProxy.notificationSettings
-        let roomInfo = roomProxy.infoPublisher.value
-        do {
-            if state.isMuted {
-                try await notificationSettings.unmuteRoom(roomId: roomProxy.id,
-                                                          isEncrypted: roomInfo.isEncrypted,
-                                                          isOneToOne: roomInfo.activeMembersCount == 2)
-                state.isMuted = false
-            } else {
-                try await notificationSettings.setNotificationMode(roomId: roomProxy.id, mode: .mute)
-                state.isMuted = true
-            }
-        } catch {
-            MXLog.error("Changing the chat's notifications failed: \(error)")
-            userIndicatorController.submitIndicator(UserIndicator(title: L10n.errorUnknown))
-        }
-    }
-    
-    private func blockDMRecipient() async {
-        guard let userID = state.dmRecipientUserID else { return }
-        switch await clientProxy.ignoreUser(userID) {
-        case .success:
-            userIndicatorController.submitIndicator(UserIndicator(title: L10n.screenDmDetailsBlockUser))
-        case .failure:
-            userIndicatorController.submitIndicator(UserIndicator(title: L10n.errorUnknown))
-        }
-    }
-    
-    private func leaveRoom() async {
-        switch await roomProxy.leaveRoom() {
-        case .success:
-            actionsSubject.send(.leftRoom)
-        case .failure:
-            userIndicatorController.submitIndicator(UserIndicator(title: L10n.errorUnknown))
-        }
-    }
-    
     private func updateRoomInfo(_ roomInfo: RoomInfoProxyProtocol) {
         state.roomTitle = roomInfo.displayNameOrID
         state.roomAvatar = roomInfo.avatar
@@ -391,8 +343,6 @@ class RoomScreenViewModel: RoomScreenViewModelType, RoomScreenViewModelProtocol 
         state.activeRoomCallIntent = roomInfo.activeRoomCallIntent
         state.hasSuccessor = roomInfo.successor != nil
         state.isDM = roomInfo.isDM
-        state.isMuted = roomInfo.cachedUserDefinedNotificationMode == .mute
-        state.dmRecipientUserID = roomInfo.isDM ? roomInfo.heroes.first?.userId : nil
         
         let pinnedEventIDs = roomInfo.pinnedEventIDs
         // Only update the loading state of the banner
