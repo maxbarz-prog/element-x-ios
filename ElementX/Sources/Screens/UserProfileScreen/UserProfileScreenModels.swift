@@ -23,7 +23,8 @@ struct UserProfileScreenViewState: BindableState {
     var isVerified: Bool?
     var permalink: URL?
     var dmRoomID: String?
-    var isCallingEnabled = true
+    // Freeway has no call server yet, so voice and video call buttons are hidden.
+    var isCallingEnabled = false
     
     var bindings: UserProfileScreenViewStateBindings
     

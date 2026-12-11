@@ -21,7 +21,8 @@ struct RoomMemberDetailsScreenViewState: BindableState {
     var isOwnMemberDetails = false
     var isProcessingIgnoreRequest = false
     var dmRoomID: String?
-    var isCallingEnabled = true
+    // Freeway has no call server yet, so voice and video call buttons are hidden.
+    var isCallingEnabled = false
     
     var bindings: RoomMemberDetailsScreenViewStateBindings
     

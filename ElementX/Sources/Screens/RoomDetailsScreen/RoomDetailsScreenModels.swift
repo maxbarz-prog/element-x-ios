@@ -62,7 +62,8 @@ struct RoomDetailsScreenViewState: BindableState {
     var canKickUsers = false
     var canBanUsers = false
     var notificationSettingsState: RoomDetailsNotificationSettingsState = .loading
-    var isCallingEnabled = true
+    // Freeway has no call server yet, so voice and video call buttons are hidden.
+    var isCallingEnabled = false
     var isNativeCallingEnabled = false
     var canJoinCall = false
     var pinnedEventsActionState = RoomDetailsScreenPinnedEventsActionState.loading
