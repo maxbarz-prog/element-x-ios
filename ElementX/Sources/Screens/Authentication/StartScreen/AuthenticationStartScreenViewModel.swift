@@ -168,11 +168,12 @@ class AuthenticationStartScreenViewModel: AuthenticationStartScreenViewModelType
             return
         }
         
-        // `nil` means the user cancelled the sheet, so there is nothing to report.
-        guard let credential = await appleSignIn.signIn(presentedIn: window) else { return }
-        
+        // Shown from the start, beneath Apple's sheet, so there's no blank moment between the sheet closing and signing in.
         startLoading()
         defer { stopLoading() }
+        
+        // `nil` means the user cancelled the sheet, so there is nothing to report.
+        guard let credential = await appleSignIn.signIn(presentedIn: window) else { return }
         
         guard case .success = await configure(for: serverNameOrBaseURL),
               let loginToken = await FreewaySignInClient.loginToken(provider: "apple",
@@ -200,6 +201,10 @@ class AuthenticationStartScreenViewModel: AuthenticationStartScreenViewModelType
             return
         }
         
+        // Shown from the start, beneath Google's sheet, so there's no blank moment between the sheet closing and signing in.
+        startLoading()
+        defer { stopLoading() }
+        
         let credential: FreewayGoogleCredential
         switch await googleSignIn.signIn(presentedIn: window) {
         case .signedIn(let signedInCredential):
@@ -210,9 +215,6 @@ class AuthenticationStartScreenViewModel: AuthenticationStartScreenViewModelType
             displayError()
             return
         }
-        
-        startLoading()
-        defer { stopLoading() }
         
         guard case .success = await configure(for: serverNameOrBaseURL),
               case .success(let userSession) = await authenticationService.login(jwt: credential.loginToken,
