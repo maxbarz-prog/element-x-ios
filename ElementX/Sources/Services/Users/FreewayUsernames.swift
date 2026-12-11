@@ -12,7 +12,7 @@ final class FreewayUsernames {
     static let shared = FreewayUsernames()
 
     /// Why a username can't be used.
-    enum Problem: String {
+    enum Problem: String, Error {
         case invalid
         case reserved
         case taken

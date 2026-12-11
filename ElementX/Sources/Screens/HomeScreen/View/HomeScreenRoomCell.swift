@@ -175,10 +175,10 @@ struct HomeScreenRoomCell: View {
         Group {
             if room.lastMessageIsChatChange {
                 if let previewSource {
-                    lastMessage(previewSource)
+                    lastMessageText(previewSource)
                 }
             } else if let displayedLastMessage = room.displayedLastMessage {
-                lastMessage(displayedLastMessage)
+                lastMessageText(displayedLastMessage)
             }
         }
         .task(id: room.lastMessageIsChatChange ? room.roomID : nil) {
@@ -188,7 +188,7 @@ struct HomeScreenRoomCell: View {
         }
     }
     
-    private func lastMessage(_ displayedLastMessage: AttributedString) -> some View {
+    private func lastMessageText(_ displayedLastMessage: AttributedString) -> some View {
         Group {
             Group {
                 switch previewTranslationDisplay {

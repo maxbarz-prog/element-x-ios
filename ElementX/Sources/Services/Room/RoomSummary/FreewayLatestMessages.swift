@@ -49,9 +49,9 @@ final class FreewayLatestMessages {
         var request = URLRequest(url: url)
         request.timeoutInterval = 15
         request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
-        guard let (data, response) = try? await URLSession.shared.data(for: request),
-              (response as? HTTPURLResponse)?.statusCode == 200,
-              let body = try? JSONDecoder().decode(MessagesBody.self, from: data) else {
+        guard let result = try? await URLSession.shared.data(for: request),
+              (result.1 as? HTTPURLResponse)?.statusCode == 200,
+              let body = try? JSONDecoder().decode(MessagesBody.self, from: result.0) else {
             return
         }
         // Only text is shown; photos and files keep the notice-free empty preview.
