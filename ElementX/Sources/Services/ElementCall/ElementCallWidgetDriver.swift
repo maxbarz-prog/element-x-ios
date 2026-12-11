@@ -96,7 +96,8 @@ final class ElementCallWidgetDriver: WidgetCapabilitiesProvider, ElementCallWidg
                                                                                 sentryDsn: analyticsConfiguration?.sentryDSN,
                                                                                 
                                                                                 sentryEnvironment: nil),
-                                                                   config: .init(intent: intent))
+                                                                   // Freeway calls are voice only, so the screen-sharing button is hidden.
+                                                                   config: .init(intent: intent, hideScreensharing: true))
         } catch {
             MXLog.error("Failed to build widget settings: \(error)")
             return .failure(.failedBuildingWidgetSettings)
