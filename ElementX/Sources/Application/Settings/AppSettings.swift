@@ -243,7 +243,8 @@ final nonisolated class AppSettings: @unchecked Sendable {
         #endif
     }
     
-    private(set) var pushGatewayBaseURL: URL = "https://matrix.org"
+    // Freeway runs its own push gateway; Element's would not know this app.
+    private(set) var pushGatewayBaseURL: URL = "https://chat.freewaychat.com"
     var pushGatewayNotifyEndpoint: URL {
         pushGatewayBaseURL.appending(path: "_matrix/push/v1/notify")
     }

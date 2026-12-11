@@ -21,6 +21,9 @@ enum RoomScreenViewModelAction: Equatable {
     case displayMessageForwarding(MessageForwardingPayload)
     case stopLiveLocationSharing
     case displayLiveLocation
+    case displayReportRoom
+    /// The user left the chat from the ⋯ menu.
+    case leftRoom
 }
 
 enum RoomScreenViewAction {
@@ -36,6 +39,12 @@ enum RoomScreenViewAction {
     case displayThreadList
     case tappedOpenLiveLocation
     case tappedStopLiveLocation
+    
+    // The ⋯ menu in the chat header.
+    case toggleMute
+    case blockDMRecipient
+    case reportRoom
+    case leaveRoom
 }
 
 struct RoomScreenViewState: BindableState {
@@ -54,9 +63,16 @@ struct RoomScreenViewState: BindableState {
     
     var canSendMessage = true
     
+    /// Whether notifications for this chat are muted, for the ⋯ menu.
+    var isMuted = false
+    /// The other person in a one-to-one chat, who can be blocked from the ⋯ menu.
+    var dmRecipientUserID: String?
+    
     /// Whether or not starting a call is supported.
-    // Freeway has no call server yet, so voice and video call buttons are hidden.
+    // Freeway has no video calls, so Element's call buttons stay hidden; voice calls have their own button.
     var isCallingEnabled = false
+    /// Whether the header shows Freeway's voice call button.
+    var isVoiceCallingEnabled = true
     /// Whether or not calls are using the experimental native implementation.
     var isNativeCallingEnabled = false
     /// Whether or not the user is allowed to join calls in this room.
