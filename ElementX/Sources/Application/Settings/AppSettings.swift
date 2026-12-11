@@ -400,7 +400,8 @@ final nonisolated class AppSettings: @unchecked Sendable {
     @UserPreference(defaultValue: false)
     var galleryEnabled: Bool
     
-    @UserPreference(defaultValue: AppBuildType.current != .release)
+    // Off in every build, so test builds and screenshots match what App Store users see.
+    @UserPreference(defaultValue: false)
     var jumpToReadMarkerEnabled: Bool
     
     @UserPreference(defaultValue: false)
