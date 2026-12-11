@@ -7,7 +7,7 @@
 "freeway_onboarding_phone_unavailable" = "手机号登录即将推出。";
 "freeway_start_chat_new_group" = "新建群组";
 "freeway_translation_title" = "翻译";
-"freeway_translation_language" = "消息显示语言";
+"freeway_translation_language" = "语言";
 "freeway_translation_language_automatic" = "手机语言";
 "freeway_translation_engine" = "翻译风格";
 "freeway_translation_engine_natural" = "自然";

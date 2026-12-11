@@ -7,7 +7,7 @@
 "freeway_onboarding_phone_unavailable" = "전화번호 로그인은 곧 제공됩니다.";
 "freeway_start_chat_new_group" = "새 그룹";
 "freeway_translation_title" = "번역";
-"freeway_translation_language" = "메시지 표시 언어";
+"freeway_translation_language" = "언어";
 "freeway_translation_language_automatic" = "휴대폰 언어";
 "freeway_translation_engine" = "번역 스타일";
 "freeway_translation_engine_natural" = "자연스럽게";

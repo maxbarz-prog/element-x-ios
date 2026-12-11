@@ -7,7 +7,7 @@
 "freeway_onboarding_phone_unavailable" = "La connexion par numéro de téléphone arrive bientôt.";
 "freeway_start_chat_new_group" = "Nouveau groupe";
 "freeway_translation_title" = "Traduction";
-"freeway_translation_language" = "Lire les messages en";
+"freeway_translation_language" = "Langue";
 "freeway_translation_language_automatic" = "Langue du téléphone";
 "freeway_translation_engine" = "Style de traduction";
 "freeway_translation_engine_natural" = "Naturel";

@@ -7,7 +7,7 @@
 "freeway_onboarding_phone_unavailable" = "Вхід за номером телефону незабаром з'явиться.";
 "freeway_start_chat_new_group" = "Нова група";
 "freeway_translation_title" = "Переклад";
-"freeway_translation_language" = "Читати повідомлення";
+"freeway_translation_language" = "Мова";
 "freeway_translation_language_automatic" = "Мова телефону";
 "freeway_translation_engine" = "Стиль перекладу";
 "freeway_translation_engine_natural" = "Природний";

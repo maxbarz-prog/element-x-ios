@@ -14,7 +14,7 @@
 "freeway_onboarding_provider_unavailable" = "This sign-in option isn't set up yet.";
 "freeway_start_chat_new_group" = "New group";
 "freeway_translation_title" = "Translation";
-"freeway_translation_language" = "Read messages in";
+"freeway_translation_language" = "Language";
 "freeway_translation_language_automatic" = "Phone language";
 "freeway_translation_engine" = "Translation style";
 "freeway_translation_engine_natural" = "Natural";

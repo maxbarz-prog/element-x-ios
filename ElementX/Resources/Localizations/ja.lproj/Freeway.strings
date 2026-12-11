@@ -7,7 +7,7 @@
 "freeway_onboarding_phone_unavailable" = "電話番号でのサインインは近日対応予定です。";
 "freeway_start_chat_new_group" = "新しいグループ";
 "freeway_translation_title" = "翻訳";
-"freeway_translation_language" = "メッセージの表示言語";
+"freeway_translation_language" = "言語";
 "freeway_translation_language_automatic" = "端末の言語";
 "freeway_translation_engine" = "翻訳スタイル";
 "freeway_translation_engine_natural" = "自然";

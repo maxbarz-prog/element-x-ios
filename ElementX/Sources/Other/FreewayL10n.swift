@@ -82,7 +82,7 @@ nonisolated enum FreewayL10n {
         L10n.tr("Freeway", "freeway_translation_title")
     }
     
-    /// Read messages in
+    /// Language
     static var translationLanguage: String {
         L10n.tr("Freeway", "freeway_translation_language")
     }
