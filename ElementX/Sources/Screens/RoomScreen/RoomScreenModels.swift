@@ -56,7 +56,6 @@ struct RoomScreenViewState: BindableState {
     
     /// Whether or not starting a call is supported.
     // Freeway has no call server yet, so voice and video call buttons are hidden.
-    
     var isCallingEnabled = false
     /// Whether or not calls are using the experimental native implementation.
     var isNativeCallingEnabled = false
