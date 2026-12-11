@@ -16,3 +16,5 @@
 "freeway_translation_show_translation" = "ترجمہ دکھائیں";
 "freeway_translation_in_progress" = "ترجمہ ہو رہا ہے…";
 "freeway_onboarding_agreement" = "جاری رکھ کر، آپ Freeway کی [شرائط](https://freewaychat.com/terms) اور [رازداری کی پالیسی](https://freewaychat.com/privacy) سے اتفاق کرتے ہیں، بشمول AI کے ذریعے آپ کے پیغامات کا ترجمہ۔";
+"freeway_sign_out" = "سائن آؤٹ";
+"freeway_sign_out_confirm_title" = "Freeway سے سائن آؤٹ کریں؟";

@@ -16,3 +16,5 @@
 "freeway_translation_show_translation" = "Показати переклад";
 "freeway_translation_in_progress" = "Переклад…";
 "freeway_onboarding_agreement" = "Продовжуючи, ви погоджуєтеся з [Умовами](https://freewaychat.com/terms) і [Політикою конфіденційності](https://freewaychat.com/privacy) Freeway, зокрема з перекладом ваших повідомлень за допомогою ШІ.";
+"freeway_sign_out" = "Вийти";
+"freeway_sign_out_confirm_title" = "Вийти з Freeway?";

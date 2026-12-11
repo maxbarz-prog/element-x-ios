@@ -16,3 +16,5 @@
 "freeway_translation_show_translation" = "翻訳を表示";
 "freeway_translation_in_progress" = "翻訳中…";
 "freeway_onboarding_agreement" = "続行すると、Freewayの[利用規約](https://freewaychat.com/terms)と[プライバシーポリシー](https://freewaychat.com/privacy)(AIによるメッセージ翻訳を含む)に同意したことになります。";
+"freeway_sign_out" = "サインアウト";
+"freeway_sign_out_confirm_title" = "Freewayからサインアウトしますか?";

@@ -28,9 +28,7 @@ struct SecurityAndPrivacyScreen: View {
             }
             
             if !context.viewState.isSpace {
-                if context.viewState.permissions.canEnableEncryption {
-                    encryptionSection
-                }
+                // Freeway has no encryption, so the encryption toggle is never offered (the server refuses it anyway).
                 if context.viewState.permissions.canEditHistoryVisibility {
                     historySection
                 }

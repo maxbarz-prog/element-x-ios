@@ -37,6 +37,16 @@ nonisolated enum FreewayL10n {
         L10n.tr("Freeway", "freeway_onboarding_sign_in_with_password")
     }
     
+    /// Sign out
+    static var signOut: String {
+        L10n.tr("Freeway", "freeway_sign_out")
+    }
+    
+    /// Sign out of Freeway?
+    static var signOutConfirmTitle: String {
+        L10n.tr("Freeway", "freeway_sign_out_confirm_title")
+    }
+    
     /// By continuing, you agree to Freeway's Terms and Privacy Policy, including AI translation of your messages. (Markdown, with links.)
     static var onboardingAgreement: String {
         L10n.tr("Freeway", "freeway_onboarding_agreement")

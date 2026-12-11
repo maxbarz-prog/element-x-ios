@@ -13,6 +13,7 @@ import SwiftUI
 struct SettingsScreen: View {
     @Bindable var context: SettingsScreenViewModel.Context
     
+    @State private var isConfirmingSignOut = false
     @AppStorage(FreewayTranslationSettings.languageKey) private var translationLanguage = FreewayTranslationSettings.automaticLanguage
     
     var body: some View {
@@ -139,13 +140,20 @@ struct SettingsScreen: View {
     
     private var signOutSection: some View {
         Section {
-            ListRow(label: .action(title: L10n.screenSignoutPreferenceItem,
+            // Freeway has no encrypted chats to lose, so signing out is a plain question, not Element's recovery-key screens.
+            ListRow(label: .action(title: FreewayL10n.signOut,
                                    icon: \.close,
                                    role: .destructive),
                     kind: .button {
-                        context.send(viewAction: .logout)
+                        isConfirmingSignOut = true
                     })
                     .accessibilityIdentifier(A11yIdentifiers.settingsScreen.logout)
+                    .confirmationDialog(FreewayL10n.signOutConfirmTitle, isPresented: $isConfirmingSignOut, titleVisibility: .visible) {
+                        Button(FreewayL10n.signOut, role: .destructive) {
+                            context.send(viewAction: .logout)
+                        }
+                        Button(L10n.actionCancel, role: .cancel) { }
+                    }
             
             if context.viewState.showAccountDeactivation {
                 ListRow(label: .action(title: L10n.actionDeleteAccount,

@@ -16,3 +16,5 @@
 "freeway_translation_show_translation" = "عرض الترجمة";
 "freeway_translation_in_progress" = "جارٍ الترجمة…";
 "freeway_onboarding_agreement" = "بالمتابعة، فإنك توافق على [الشروط](https://freewaychat.com/terms) و[سياسة الخصوصية](https://freewaychat.com/privacy) الخاصة بـ Freeway، بما في ذلك ترجمة رسائلك بالذكاء الاصطناعي.";
+"freeway_sign_out" = "تسجيل الخروج";
+"freeway_sign_out_confirm_title" = "هل تريد تسجيل الخروج من Freeway؟";

@@ -16,3 +16,5 @@
 "freeway_translation_show_translation" = "Lihat terjemahan";
 "freeway_translation_in_progress" = "Menerjemahkan…";
 "freeway_onboarding_agreement" = "Dengan melanjutkan, kamu menyetujui [Ketentuan](https://freewaychat.com/terms) dan [Kebijakan Privasi](https://freewaychat.com/privacy) Freeway, termasuk terjemahan pesanmu dengan AI.";
+"freeway_sign_out" = "Keluar";
+"freeway_sign_out_confirm_title" = "Keluar dari Freeway?";

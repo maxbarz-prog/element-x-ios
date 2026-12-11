@@ -409,9 +409,10 @@ class UserSessionFlowCoordinator: FlowCoordinatorProtocol {
                 navigationTabCoordinator.setSheetCoordinator(nil)
             case .clearCache:
                 actionsSubject.send(.clearCache)
-            case .runLogoutFlow(let hasOtherVerifiedDevice):
+            case .runLogoutFlow:
+                // The user already confirmed in Settings; Freeway has no encrypted chats or recovery key to warn about.
                 navigationTabCoordinator.setSheetCoordinator(nil)
-                startSecureBackupLogoutFlow(hasOtherVerifiedDevice: hasOtherVerifiedDevice)
+                actionsSubject.send(.logout)
             case .accountDeactivated:
                 actionsSubject.send(.accountDeactivated)
             case .forceLogout:

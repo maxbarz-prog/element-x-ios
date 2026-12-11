@@ -29,12 +29,13 @@ struct RoomMemberDetailsScreenViewState: BindableState {
         verificationState == .verified // We purposely show the badge on your own account for consistency with Web.
     }
     
+    // Freeway has no encryption, so there is never an identity to verify or a verification to withdraw.
     var showVerifyIdentitySection: Bool {
-        verificationState == .notVerified && !isOwnMemberDetails
+        false
     }
     
     var showWithdrawVerificationSection: Bool {
-        verificationState == .verificationViolation && !isOwnMemberDetails
+        false
     }
 }
 

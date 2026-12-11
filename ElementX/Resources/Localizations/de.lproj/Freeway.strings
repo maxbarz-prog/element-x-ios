@@ -16,3 +16,5 @@
 "freeway_translation_show_translation" = "Übersetzung anzeigen";
 "freeway_translation_in_progress" = "Wird übersetzt…";
 "freeway_onboarding_agreement" = "Wenn du fortfährst, stimmst du den [Nutzungsbedingungen](https://freewaychat.com/terms) und der [Datenschutzerklärung](https://freewaychat.com/privacy) von Freeway zu, einschließlich der KI-Übersetzung deiner Nachrichten.";
+"freeway_sign_out" = "Abmelden";
+"freeway_sign_out_confirm_title" = "Von Freeway abmelden?";

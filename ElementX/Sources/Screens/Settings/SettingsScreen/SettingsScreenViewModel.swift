@@ -202,15 +202,8 @@ class SettingsScreenViewModel: SettingsScreenViewModelType, SettingsScreenViewMo
     }
     
     private func logout() async {
-        showLoadingIndicator(delay: .milliseconds(200))
-        defer { hideLoadingIndicator() }
-        
-        guard case let .success(hasOtherVerifiedDevice) = await clientProxy.hasDevicesToVerifyAgainst() else {
-            userIndicatorController.submitIndicator(.init(title: L10n.errorUnknown))
-            return
-        }
-        
-        actionsSubject.send(.logout(hasOtherVerifiedDevice: hasOtherVerifiedDevice))
+        // Freeway has no encryption, so there are no other verified devices to check before signing out.
+        actionsSubject.send(.logout(hasOtherVerifiedDevice: true))
     }
     
     // MARK: - Indicators
