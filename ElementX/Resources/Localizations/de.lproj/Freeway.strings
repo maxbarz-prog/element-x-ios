@@ -18,3 +18,8 @@
 "freeway_onboarding_agreement" = "Wenn du fortfährst, stimmst du den [Nutzungsbedingungen](https://freewaychat.com/terms) und der [Datenschutzerklärung](https://freewaychat.com/privacy) von Freeway zu, einschließlich der KI-Übersetzung deiner Nachrichten.";
 "freeway_sign_out" = "Abmelden";
 "freeway_sign_out_confirm_title" = "Von Freeway abmelden?";
+"freeway_username_title" = "Benutzername";
+"freeway_username_change_title" = "Benutzername ändern";
+"freeway_username_footer" = "Andere können dich über deinen Benutzernamen finden und hinzufügen. 3–20 Buchstaben, Zahlen, Punkte oder Unterstriche.";
+"freeway_username_invalid" = "3–20 Buchstaben, Zahlen, Punkte oder Unterstriche, beginnend mit einem Buchstaben.";
+"freeway_username_taken" = "Dieser Benutzername ist nicht verfügbar.";

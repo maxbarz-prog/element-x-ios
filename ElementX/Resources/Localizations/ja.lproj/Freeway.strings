@@ -18,3 +18,8 @@
 "freeway_onboarding_agreement" = "続行すると、Freewayの[利用規約](https://freewaychat.com/terms)と[プライバシーポリシー](https://freewaychat.com/privacy)(AIによるメッセージ翻訳を含む)に同意したことになります。";
 "freeway_sign_out" = "サインアウト";
 "freeway_sign_out_confirm_title" = "Freewayからサインアウトしますか?";
+"freeway_username_title" = "ユーザー名";
+"freeway_username_change_title" = "ユーザー名を変更";
+"freeway_username_footer" = "ユーザー名であなたを見つけて追加できます。英字・数字・ピリオド・アンダースコアを3〜20文字で。";
+"freeway_username_invalid" = "英字で始まる3〜20文字の英字・数字・ピリオド・アンダースコアを使ってください。";
+"freeway_username_taken" = "このユーザー名は使用できません。";

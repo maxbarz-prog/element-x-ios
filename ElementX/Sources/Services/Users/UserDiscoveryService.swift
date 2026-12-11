@@ -17,10 +17,15 @@ final class UserDiscoveryService: UserDiscoveryServiceProtocol {
     
     func searchProfiles(with searchQuery: String) async -> Result<[UserProfile], UserDiscoveryErrorType> {
         async let queriedProfile = profileIfPossible(with: searchQuery)
+        async let usernameProfiles = profilesForUsernamePrefix(searchQuery)
         
         do {
             let searchedUsers = try await clientProxy.searchUsers(searchTerm: searchQuery, limit: 10).get()
-            let users = await merge(queriedProfile: queriedProfile, searchResults: searchedUsers)
+            var users = await merge(queriedProfile: queriedProfile, searchResults: searchedUsers)
+            // People found by their Freeway username come after exact matches, without duplicates.
+            for profile in await usernameProfiles where !users.contains(where: { $0.id == profile.id }) {
+                users.append(profile)
+            }
             return .success(filterAccountOwner(users))
         } catch {
             // we want to show the profile (if any) even if the search fails
@@ -61,9 +66,29 @@ final class UserDiscoveryService: UserDiscoveryServiceProtocol {
         return getProfileResult ?? .init(userID: searchQuery)
     }
     
-    /// Finds someone from their short name (`alice`) or a pasted contact link, so nobody has to type a full user ID.
+    /// Up to 5 people whose Freeway username starts with the search text.
+    private func profilesForUsernamePrefix(_ searchQuery: String) async -> [UserProfile] {
+        let query = searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard query.count >= 2, !query.contains(":") else { return [] }
+        
+        var profiles = [UserProfile]()
+        for match in await FreewayUsernames.shared.search(query).prefix(5) where match.userID != clientProxy.userID {
+            if let profile = try? await clientProxy.profile(for: match.userID).get() {
+                profiles.append(profile)
+            }
+        }
+        return profiles
+    }
+    
+    /// Finds someone from their username (`max.4821`) or a pasted contact link, so nobody has to type a full user ID.
     private func profileForNameOrLink(_ searchQuery: String) async -> UserProfile? {
         let query = searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        
+        // A username, typed or inside a link, is looked up first.
+        let linkedName = FreewayContactLink.userID(from: query)?.userIDLocalpart
+        if let userID = await FreewayUsernames.shared.userID(forUsername: linkedName ?? query), userID != clientProxy.userID {
+            return try? await clientProxy.profile(for: userID).get()
+        }
         
         let userID: String
         if let linkedUserID = FreewayContactLink.userID(from: query) {

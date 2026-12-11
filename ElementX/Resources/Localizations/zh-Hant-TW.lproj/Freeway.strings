@@ -18,3 +18,8 @@
 "freeway_onboarding_agreement" = "繼續即表示你同意 Freeway 的[條款](https://freewaychat.com/terms)與[隱私權政策](https://freewaychat.com/privacy),包括使用 AI 翻譯你的訊息。";
 "freeway_sign_out" = "登出";
 "freeway_sign_out_confirm_title" = "要登出 Freeway 嗎?";
+"freeway_username_title" = "使用者名稱";
+"freeway_username_change_title" = "變更使用者名稱";
+"freeway_username_footer" = "其他人可以透過你的使用者名稱找到並加入你。可使用 3–20 個字母、數字、點或底線。";
+"freeway_username_invalid" = "請使用以字母開頭的 3–20 個字母、數字、點或底線。";
+"freeway_username_taken" = "此使用者名稱無法使用。";

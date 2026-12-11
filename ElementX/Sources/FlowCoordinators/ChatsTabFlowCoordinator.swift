@@ -153,7 +153,9 @@ class ChatsTabFlowCoordinator: FlowCoordinatorProtocol {
             }
             
         case .userProfile(let userID):
-            stateMachine.processEvent(.showUserProfileScreen(userID: userID), userInfo: .init(animated: animated))
+            // A Freeway contact link names a username; look up whose it is.
+            let resolvedUserID = await FreewayUsernames.shared.resolveContactUserID(userID)
+            stateMachine.processEvent(.showUserProfileScreen(userID: resolvedUserID), userInfo: .init(animated: animated))
         case .share(let payload):
             guard let roomID = payload.roomID else {
                 fatalError("Shares without a room are handled by the root flow.")

@@ -252,7 +252,10 @@ class HomeScreenViewModel: HomeScreenViewModelType, HomeScreenViewModelProtocol 
         case .startChat:
             actionsSubject.send(.presentStartChatScreen)
         case .scannedContact(let userID):
-            actionsSubject.send(.presentUserProfile(userID: userID))
+            Task {
+                let resolvedUserID = await FreewayUsernames.shared.resolveContactUserID(userID)
+                actionsSubject.send(.presentUserProfile(userID: resolvedUserID))
+            }
         case .spaceFilters:
             if spaceFilterSubject.value != nil {
                 spaceFilterSubject.send(nil)

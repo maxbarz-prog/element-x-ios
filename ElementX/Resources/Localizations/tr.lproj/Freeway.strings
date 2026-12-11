@@ -18,3 +18,8 @@
 "freeway_onboarding_agreement" = "Devam ederek, mesajlarının yapay zekâ ile çevrilmesi dahil olmak üzere Freeway'in [Koşullarını](https://freewaychat.com/terms) ve [Gizlilik Politikasını](https://freewaychat.com/privacy) kabul etmiş olursun.";
 "freeway_sign_out" = "Çıkış yap";
 "freeway_sign_out_confirm_title" = "Freeway'den çıkış yapılsın mı?";
+"freeway_username_title" = "Kullanıcı adı";
+"freeway_username_change_title" = "Kullanıcı adını değiştir";
+"freeway_username_footer" = "İnsanlar seni kullanıcı adınla bulup ekleyebilir. 3–20 harf, rakam, nokta veya alt çizgi kullan.";
+"freeway_username_invalid" = "Harfle başlayan 3–20 harf, rakam, nokta veya alt çizgi kullan.";
+"freeway_username_taken" = "Bu kullanıcı adı kullanılamıyor.";

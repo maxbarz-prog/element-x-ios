@@ -175,7 +175,9 @@ class AuthenticationStartScreenViewModel: AuthenticationStartScreenViewModelType
         defer { stopLoading() }
         
         guard case .success = await configure(for: serverNameOrBaseURL),
-              let loginToken = await FreewaySignInClient.loginToken(provider: "apple", identityToken: credential.identityToken),
+              let loginToken = await FreewaySignInClient.loginToken(provider: "apple",
+                                                                        identityToken: credential.identityToken,
+                                                                        displayName: credential.displayName),
               case .success(let userSession) = await authenticationService.login(jwt: loginToken,
                                                                                  initialDeviceName: UIDevice.current.initialDeviceName,
                                                                                  deviceID: nil) else {

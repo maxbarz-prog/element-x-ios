@@ -18,3 +18,8 @@
 "freeway_onboarding_agreement" = "بالمتابعة، فإنك توافق على [الشروط](https://freewaychat.com/terms) و[سياسة الخصوصية](https://freewaychat.com/privacy) الخاصة بـ Freeway، بما في ذلك ترجمة رسائلك بالذكاء الاصطناعي.";
 "freeway_sign_out" = "تسجيل الخروج";
 "freeway_sign_out_confirm_title" = "هل تريد تسجيل الخروج من Freeway؟";
+"freeway_username_title" = "اسم المستخدم";
+"freeway_username_change_title" = "تغيير اسم المستخدم";
+"freeway_username_footer" = "يمكن للآخرين العثور عليك وإضافتك باسم المستخدم. استخدم من 3 إلى 20 حرفًا أو رقمًا أو نقطة أو شرطة سفلية.";
+"freeway_username_invalid" = "استخدم من 3 إلى 20 حرفًا إنجليزيًا أو رقمًا أو نقطة أو شرطة سفلية، على أن يبدأ بحرف.";
+"freeway_username_taken" = "اسم المستخدم هذا غير متاح.";

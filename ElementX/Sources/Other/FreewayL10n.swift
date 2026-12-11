@@ -37,6 +37,31 @@ nonisolated enum FreewayL10n {
         L10n.tr("Freeway", "freeway_onboarding_sign_in_with_password")
     }
     
+    /// Username
+    static var usernameTitle: String {
+        L10n.tr("Freeway", "freeway_username_title")
+    }
+    
+    /// Change username
+    static var usernameChangeTitle: String {
+        L10n.tr("Freeway", "freeway_username_change_title")
+    }
+    
+    /// People can find and add you by your username. Use 3–20 letters, numbers, dots or underscores.
+    static var usernameFooter: String {
+        L10n.tr("Freeway", "freeway_username_footer")
+    }
+    
+    /// Use 3–20 letters, numbers, dots or underscores, starting with a letter.
+    static var usernameInvalid: String {
+        L10n.tr("Freeway", "freeway_username_invalid")
+    }
+    
+    /// That username isn't available.
+    static var usernameTaken: String {
+        L10n.tr("Freeway", "freeway_username_taken")
+    }
+    
     /// Sign out
     static var signOut: String {
         L10n.tr("Freeway", "freeway_sign_out")

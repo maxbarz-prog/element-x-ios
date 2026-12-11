@@ -14,6 +14,7 @@ struct SettingsScreen: View {
     @Bindable var context: SettingsScreenViewModel.Context
     
     @State private var isConfirmingSignOut = false
+    @State private var isEditingUsername = false
     @AppStorage(FreewayTranslationSettings.languageKey) private var translationLanguage = FreewayTranslationSettings.automaticLanguage
     
     var body: some View {
@@ -23,6 +24,8 @@ struct SettingsScreen: View {
             if context.viewState.showSwitchAccountsSection {
                 switchAccountsSection
             }
+            
+            usernameSection
             
             translationSection
             
@@ -163,6 +166,23 @@ struct SettingsScreen: View {
                             context.send(viewAction: .deactivateAccount)
                         })
             }
+        }
+    }
+    
+    /// The changeable username people find you by and that your contact link carries.
+    private var usernameSection: some View {
+        Section {
+            ListRow(label: .default(title: FreewayL10n.usernameTitle, icon: \.userProfile),
+                    details: .title(FreewayUsernames.shared.myUsername ?? ""),
+                    kind: .button {
+                        if FreewayUsernames.shared.myUsername != nil {
+                            isEditingUsername = true
+                        }
+                    })
+        }
+        .task { await FreewayUsernames.shared.refresh() }
+        .sheet(isPresented: $isEditingUsername) {
+            FreewayUsernameScreen(current: FreewayUsernames.shared.myUsername ?? "")
         }
     }
     

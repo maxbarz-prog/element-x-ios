@@ -12,9 +12,9 @@ nonisolated enum FreewayContactLink {
     private static let host = "freewaychat.com"
     private static let pathPrefix = "/u/"
     
-    /// A web link such as `https://freewaychat.com/u/alice`, so a phone without Freeway can still open something useful.
-    static func url(for userID: String) -> URL? {
-        URL(string: "https://\(host)\(pathPrefix)\(userID.userIDLocalpart)")
+    /// A web link such as `https://freewaychat.com/u/max.4821`, so a phone without Freeway can still open something useful.
+    static func url(forUsername username: String) -> URL? {
+        URL(string: "https://\(host)\(pathPrefix)\(username)")
     }
     
     /// The user ID in a scanned code, or `nil` when it isn't a Freeway contact code.
@@ -102,11 +102,13 @@ struct FreewayMyQRCodeView: View {
                     Button(L10n.actionDone) { dismiss() }
                 }
             }
+            .task { await FreewayUsernames.shared.refresh() }
         }
     }
     
+    // Links carry the changeable username, never the hidden user ID; nothing is shown until it has loaded.
     private var link: URL? {
-        FreewayContactLink.url(for: userProfile.id)
+        FreewayUsernames.shared.myUsername.flatMap(FreewayContactLink.url(forUsername:))
     }
     
     private var qrCode: UIImage? {

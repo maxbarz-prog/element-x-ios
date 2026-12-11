@@ -18,3 +18,8 @@
 "freeway_onboarding_agreement" = "Продовжуючи, ви погоджуєтеся з [Умовами](https://freewaychat.com/terms) і [Політикою конфіденційності](https://freewaychat.com/privacy) Freeway, зокрема з перекладом ваших повідомлень за допомогою ШІ.";
 "freeway_sign_out" = "Вийти";
 "freeway_sign_out_confirm_title" = "Вийти з Freeway?";
+"freeway_username_title" = "Ім'я користувача";
+"freeway_username_change_title" = "Змінити ім'я користувача";
+"freeway_username_footer" = "Вас можна знайти й додати за іменем користувача. Використовуйте 3–20 латинських літер, цифр, крапок або підкреслень.";
+"freeway_username_invalid" = "Використовуйте 3–20 латинських літер, цифр, крапок або підкреслень, починаючи з літери.";
+"freeway_username_taken" = "Це ім'я користувача недоступне.";

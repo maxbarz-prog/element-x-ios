@@ -18,3 +18,8 @@
 "freeway_onboarding_agreement" = "Dengan melanjutkan, kamu menyetujui [Ketentuan](https://freewaychat.com/terms) dan [Kebijakan Privasi](https://freewaychat.com/privacy) Freeway, termasuk terjemahan pesanmu dengan AI.";
 "freeway_sign_out" = "Keluar";
 "freeway_sign_out_confirm_title" = "Keluar dari Freeway?";
+"freeway_username_title" = "Nama pengguna";
+"freeway_username_change_title" = "Ubah nama pengguna";
+"freeway_username_footer" = "Orang lain bisa menemukan dan menambahkanmu lewat nama pengguna. Gunakan 3–20 huruf, angka, titik, atau garis bawah.";
+"freeway_username_invalid" = "Gunakan 3–20 huruf, angka, titik, atau garis bawah, diawali huruf.";
+"freeway_username_taken" = "Nama pengguna itu tidak tersedia.";

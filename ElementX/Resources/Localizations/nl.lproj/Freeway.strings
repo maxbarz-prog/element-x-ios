@@ -18,3 +18,8 @@
 "freeway_onboarding_agreement" = "Door verder te gaan, ga je akkoord met de [Voorwaarden](https://freewaychat.com/terms) en het [Privacybeleid](https://freewaychat.com/privacy) van Freeway, inclusief AI-vertaling van je berichten.";
 "freeway_sign_out" = "Uitloggen";
 "freeway_sign_out_confirm_title" = "Uitloggen bij Freeway?";
+"freeway_username_title" = "Gebruikersnaam";
+"freeway_username_change_title" = "Gebruikersnaam wijzigen";
+"freeway_username_footer" = "Anderen kunnen je vinden en toevoegen met je gebruikersnaam. Gebruik 3–20 letters, cijfers, punten of underscores.";
+"freeway_username_invalid" = "Gebruik 3–20 letters, cijfers, punten of underscores, beginnend met een letter.";
+"freeway_username_taken" = "Die gebruikersnaam is niet beschikbaar.";

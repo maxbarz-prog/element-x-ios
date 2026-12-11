@@ -69,10 +69,13 @@ nonisolated enum FreewaySignInClient {
     private struct RequestBody: Encodable {
         let provider: String
         let idToken: String
+        /// Apple only gives the person's name to the app, so it's passed on for their automatic username.
+        let displayName: String?
         
         enum CodingKeys: String, CodingKey {
             case provider
             case idToken = "id_token"
+            case displayName = "display_name"
         }
     }
     
@@ -87,7 +90,7 @@ nonisolated enum FreewaySignInClient {
     private static let serviceURL = URL(string: "https://chat.freewaychat.com/signin/v1/signin")
     
     /// Returns `nil` when the service rejects the token or can't be reached.
-    static func loginToken(provider: String, identityToken: String) async -> String? {
+    static func loginToken(provider: String, identityToken: String, displayName: String? = nil) async -> String? {
         guard let serviceURL else { return nil }
         
         var request = URLRequest(url: serviceURL)
@@ -96,7 +99,7 @@ nonisolated enum FreewaySignInClient {
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         
         do {
-            request.httpBody = try JSONEncoder().encode(RequestBody(provider: provider, idToken: identityToken))
+            request.httpBody = try JSONEncoder().encode(RequestBody(provider: provider, idToken: identityToken, displayName: displayName))
             let (data, response) = try await URLSession.shared.data(for: request)
             guard (response as? HTTPURLResponse)?.statusCode == 200 else {
                 MXLog.error("The sign-in service rejected the request.")
