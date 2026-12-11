@@ -82,9 +82,7 @@ struct JoinRoomScreenViewState: BindableState {
         } else {
             switch mode {
             case .invited(isDM: true):
-                if let inviter = roomDetails?.inviter {
-                    return inviter.displayName != nil ? inviter.id : nil
-                }
+                // Freeway never shows user IDs; the inviter's name is already the title.
                 return nil
             case .loading, .unknown, .knocked:
                 return nil

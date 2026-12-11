@@ -104,13 +104,8 @@ struct RoomListFiltersState {
     var availableFilters: [RoomListFilter] {
         var availableFilters = OrderedSet(RoomListFilter.availableFilters)
         
-        if let hasInvites {
-            availableFilters.remove(.invites)
-            
-            if hasInvites {
-                availableFilters.insert(.invites, at: 0)
-            }
-        }
+        // Freeway joins chats automatically, so there are never invites to filter for.
+        availableFilters.remove(.invites)
         
         if !userSettings.app.lowPriorityFilterEnabled {
             availableFilters.remove(.lowPriority)

@@ -23,6 +23,8 @@ class HomeScreenViewModel: HomeScreenViewModelType, HomeScreenViewModelProtocol 
     private let userIndicatorController: UserIndicatorControllerProtocol
     
     private let roomSummaryProvider: RoomSummaryProviderProtocol?
+    /// Chats already being joined automatically, so each invite is only joined once.
+    private var autoJoinAttemptedRoomIDs = Set<String>()
     
     private var actionsSubject: PassthroughSubject<HomeScreenViewModelAction, Never> = .init()
     var actions: AnyPublisher<HomeScreenViewModelAction, Never> {
@@ -131,6 +133,7 @@ class HomeScreenViewModel: HomeScreenViewModelType, HomeScreenViewModelProtocol 
             .store(in: &cancellables)
         
         setupInvitesSubscription()
+        setupAutoJoinInvites()
         
         userSettings.app.hasSeenNewSoundBannerPublisher
             .sink { [weak self] hasSeenNewSoundBanner in
@@ -379,6 +382,28 @@ class HomeScreenViewModel: HomeScreenViewModelType, HomeScreenViewModelProtocol 
             .removeDuplicates()
             .receive(on: DispatchQueue.main)
             .weakAssign(to: \.state.bindings.filtersState.hasInvites, on: self)
+            .store(in: &cancellables)
+    }
+    
+    /// Freeway has no chat invites to accept: any chat someone adds you to is joined straight away.
+    private func setupAutoJoinInvites() {
+        userSession.clientProxy.staticRoomSummaryProvider.roomListPublisher
+            .map { rooms in rooms.filter { $0.joinRequestType?.isInvite == true }.map(\.id) }
+            .removeDuplicates()
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] invitedRoomIDs in
+                guard let self else { return }
+                for roomID in invitedRoomIDs where !autoJoinAttemptedRoomIDs.contains(roomID) {
+                    autoJoinAttemptedRoomIDs.insert(roomID)
+                    Task {
+                        if case .failure(let error) = await self.userSession.clientProxy.joinRoom(roomID, via: []) {
+                            MXLog.error("Joining an invited chat automatically failed: \(error)")
+                            // Tried again the next time the list changes.
+                            self.autoJoinAttemptedRoomIDs.remove(roomID)
+                        }
+                    }
+                }
+            }
             .store(in: &cancellables)
     }
     
