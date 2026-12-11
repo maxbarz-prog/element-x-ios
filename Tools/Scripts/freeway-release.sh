@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# Builds Freeway for the App Store and uploads it to App Store Connect.
+# Builds Freeway for the App Store and opens it in Xcode, ready for Distribute App.
 # Written for the stock macOS bash (3.2).
 #
 # Usage: bash freeway-release.sh
@@ -75,42 +75,10 @@ main() {
         archive >/dev/null
     grep -q "ARCHIVE SUCCEEDED" "$LOG" || fail "the archive failed."
 
-    say "Uploading to App Store Connect"
-    cat >"$OUTPUT_DIR/ExportOptions.plist" <<PLIST
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-    <key>method</key>
-    <string>app-store-connect</string>
-    <key>destination</key>
-    <string>upload</string>
-    <key>teamID</key>
-    <string>$TEAM_ID</string>
-    <key>signingStyle</key>
-    <string>automatic</string>
-    <key>uploadSymbols</key>
-    <true/>
-    <key>manageAppVersionAndBuildNumber</key>
-    <false/>
-</dict>
-</plist>
-PLIST
-
-    # shellcheck disable=SC2046
-    script -q -a "$LOG" xcodebuild -exportArchive \
-        -archivePath "$ARCHIVE" \
-        -exportOptionsPlist "$OUTPUT_DIR/ExportOptions.plist" \
-        -exportPath "$OUTPUT_DIR" \
-        -allowProvisioningUpdates \
-        $(auth_flags) >/dev/null
-
-    if grep -q "EXPORT SUCCEEDED\|Upload succeeded\|Uploaded" "$LOG"; then
-        say "Done. The build is uploading to App Store Connect."
-        echo "It appears under TestFlight in App Store Connect after Apple processes it (usually 5 to 30 minutes)."
-    else
-        fail "the upload failed. The archive itself is at $ARCHIVE; it can also be uploaded from Xcode's Organizer (Window > Organizer > Distribute App)."
-    fi
+    # Uploading from the command line can't use the Apple account, so hand over to Xcode's Organizer.
+    say "Opening the build in Xcode"
+    open "$ARCHIVE"
+    echo "In the Organizer window: select the newest build, click Distribute App, choose App Store Connect, then Upload."
 }
 
 main
