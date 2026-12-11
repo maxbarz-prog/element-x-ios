@@ -165,9 +165,31 @@ struct HomeScreenRoomCell: View {
             .accessibilityLabel(L10n.a11yNotificationsNewMentions)
     }
     
-    @ViewBuilder
+    /// The latest event, or the last real message when that event is only a notice like "You accepted the invite".
+    private var previewSource: AttributedString? {
+        guard room.lastMessageIsChatChange, let roomID = room.roomID else { return room.lastMessage }
+        return FreewayLatestMessages.shared.message(in: roomID).map(AttributedString.init)
+    }
+    
     private var lastMessage: some View {
-        if let displayedLastMessage = room.displayedLastMessage {
+        Group {
+            if room.lastMessageIsChatChange {
+                if let previewSource {
+                    lastMessage(previewSource)
+                }
+            } else if let displayedLastMessage = room.displayedLastMessage {
+                lastMessage(displayedLastMessage)
+            }
+        }
+        .task(id: room.lastMessageIsChatChange ? room.roomID : nil) {
+            if room.lastMessageIsChatChange, let roomID = room.roomID {
+                await FreewayLatestMessages.shared.load(roomID: roomID)
+            }
+        }
+    }
+    
+    private func lastMessage(_ displayedLastMessage: AttributedString) -> some View {
+        Group {
             Group {
                 switch previewTranslationDisplay {
                 case .translated(let translation):
@@ -194,7 +216,7 @@ struct HomeScreenRoomCell: View {
     
     /// The preview as plain text, split into a leading "Name: " (shown in group chats) and the message itself.
     private var previewParts: (prefix: String, text: String) {
-        guard let lastMessage = room.lastMessage, room.lastMessageState == nil, !room.isTombstoned else { return ("", "") }
+        guard let lastMessage = previewSource, room.lastMessageState == nil, !room.isTombstoned else { return ("", "") }
         let plain = String(lastMessage.characters)
         guard !room.isDirect, let separator = plain.range(of: ": ") else { return ("", plain) }
         return (String(plain[..<separator.upperBound]), String(plain[separator.upperBound...]))

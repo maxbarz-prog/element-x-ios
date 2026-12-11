@@ -43,6 +43,8 @@ nonisolated struct RoomSummary {
     let lastMessage: AttributedString?
     let lastMessageDate: Date?
     let lastMessageState: LastMessageState?
+    /// The latest event is a notice such as "You accepted the invite", not a message, so the chat list looks up the last message instead.
+    var lastMessageIsChatChange = false
     let unreadMessagesCount: UInt
     let unreadMentionsCount: UInt
     let unreadNotificationsCount: UInt

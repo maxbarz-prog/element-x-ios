@@ -226,6 +226,8 @@ struct HomeScreenRoom: Identifiable, Equatable {
     
     enum LastMessageState { case sending, failed }
     let lastMessageState: LastMessageState?
+    /// See ``RoomSummary/lastMessageIsChatChange``.
+    var lastMessageIsChatChange = false
     
     let avatar: RoomAvatar
     
@@ -309,6 +311,7 @@ extension HomeScreenRoom {
                   timestamp: summary.lastMessageDate?.formattedMinimal(),
                   lastMessage: summary.lastMessage,
                   lastMessageState: summary.homeScreenLastMessageState,
+                  lastMessageIsChatChange: summary.lastMessageIsChatChange,
                   avatar: summary.avatar,
                   statusEmoji: summary.statusEmoji,
                   canonicalAlias: summary.canonicalAlias,

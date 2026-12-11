@@ -318,6 +318,7 @@ class RoomSummaryProvider: RoomSummaryProviderProtocol {
         var attributedLastMessage: AttributedString?
         var lastMessageDate: Date?
         var lastMessageState: RoomSummary.LastMessageState?
+        var lastMessageIsChatChange = false
         
         if let latestRoomMessage = roomDetails.latestEvent {
             switch latestRoomMessage {
@@ -335,6 +336,12 @@ class RoomSummaryProvider: RoomSummaryProviderProtocol {
                     lastMessageState = nil
                 }
             case .remote(let timestamp, let senderID, let isOwn, let profile, let content):
+                switch content {
+                case .roomMembership, .profileChange, .state:
+                    lastMessageIsChatChange = true
+                default:
+                    break
+                }
                 let sender = TimelineItemSender(senderID: senderID, senderProfile: profile)
                 attributedLastMessage = eventStringBuilder.buildAttributedString(for: content, sender: sender, isOutgoing: isOwn)
                 lastMessageDate = Date(timeIntervalSince1970: TimeInterval(timestamp / 1000))
@@ -385,6 +392,7 @@ class RoomSummaryProvider: RoomSummaryProviderProtocol {
                            lastMessage: attributedLastMessage,
                            lastMessageDate: lastMessageDate,
                            lastMessageState: lastMessageState,
+                           lastMessageIsChatChange: lastMessageIsChatChange,
                            unreadMessagesCount: UInt(roomInfo.numUnreadMessages),
                            unreadMentionsCount: UInt(roomInfo.numUnreadMentions),
                            unreadNotificationsCount: UInt(roomInfo.numUnreadNotifications),
