@@ -15,14 +15,9 @@ struct UserDetailsEditScreen: View {
     
     var body: some View {
         Form {
+            // Freeway never shows the user ID, so the avatar has no ID underneath.
             Section {
                 avatar
-            } footer: {
-                Text(context.viewState.currentUserProfile.id)
-                    .frame(maxWidth: .infinity)
-                    .font(.compound.bodyLG)
-                    .foregroundColor(.compound.textPrimary)
-                    .padding(.bottom, 16)
             }
             
             nameSection

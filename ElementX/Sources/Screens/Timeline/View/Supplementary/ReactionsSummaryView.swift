@@ -127,9 +127,6 @@ private struct ReactionSummarySenderView: View {
                         .font(.compound.bodyXS)
                         .foregroundColor(.compound.textSecondary)
                 }
-                Text(sender.id)
-                    .font(.compound.bodySM)
-                    .foregroundColor(.compound.textSecondary)
             }
         }
         

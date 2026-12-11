@@ -71,15 +71,10 @@ private struct UserProfileDetailsView: View {
                 .accessibilityHidden(true)
             
             VStack(alignment: .leading, spacing: 2) {
-                Text(userProfile.displayName ?? userProfile.id)
+                // Freeway shows people by name only, never by their user ID.
+                Text(userProfile.displayName ?? userProfile.id.userIDLocalpart)
                     .font(.compound.bodyMDSemibold)
                     .foregroundStyle(.compound.textPrimary)
-                
-                if userProfile.displayName != nil {
-                    Text(userProfile.id)
-                        .font(.compound.bodyMD)
-                        .foregroundStyle(.compound.textSecondary)
-                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }

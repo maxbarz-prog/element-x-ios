@@ -331,10 +331,12 @@ private struct InviterView: View {
                         .multilineTextAlignment(.center)
                 }
                 
-                Text(inviter.id)
-                    .font(.compound.bodySM)
-                    .foregroundStyle(.compound.textSecondary)
-                    .multilineTextAlignment(.center)
+                if inviter.displayName == nil {
+                    Text(inviter.id.userIDLocalpart)
+                        .font(.compound.bodyLGSemibold)
+                        .foregroundStyle(.compound.textPrimary)
+                        .multilineTextAlignment(.center)
+                }
             }
         }
         .accessibilityElement(children: .combine)

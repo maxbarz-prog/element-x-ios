@@ -237,7 +237,7 @@ struct TimelineReplyView: View {
                     .accessibilityHidden(true)
                 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(sender.disambiguatedDisplayName ?? sender.id)
+                    Text(sender.disambiguatedDisplayName ?? sender.id.userIDLocalpart)
                         .font(.compound.bodySMSemibold)
                         .foregroundColor(.compound.textPrimary)
                         .accessibilityLabel(L10n.commonInReplyTo(sender.disambiguatedDisplayName ?? sender.id))

@@ -62,7 +62,7 @@ struct KnockRequestCell: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top, spacing: 0) {
-                Text(cellInfo.displayName ?? cellInfo.userID)
+                Text(cellInfo.displayName ?? cellInfo.userID.userIDLocalpart)
                     .font(.compound.bodyLGSemibold)
                     .foregroundStyle(.compound.textPrimary)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -71,11 +71,6 @@ struct KnockRequestCell: View {
                         .font(.compound.bodySM)
                         .foregroundStyle(.compound.textSecondary)
                 }
-            }
-            if cellInfo.displayName != nil {
-                Text(cellInfo.userID)
-                    .font(.compound.bodyMD)
-                    .foregroundStyle(.compound.textSecondary)
             }
         }
     }

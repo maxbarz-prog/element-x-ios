@@ -169,7 +169,7 @@ struct TimelineItemBubbledStylerView<Content: View>: View {
                 TimelineSenderAvatarView(timelineItem: timelineItem)
                 
                 HStack(alignment: .center, spacing: 4) {
-                    Text(timelineItem.sender.displayName ?? timelineItem.sender.id)
+                    Text(timelineItem.sender.displayName ?? timelineItem.sender.id.userIDLocalpart)
                         .font(.compound.bodyMDSemibold)
                         .foregroundStyle(.compound.decorativeColor(for: timelineItem.sender.id).text)
                     
@@ -177,12 +177,6 @@ struct TimelineItemBubbledStylerView<Content: View>: View {
                         Text(String(statusEmoji))
                             .font(.compound.bodyMDSemibold)
                             .foregroundStyle(.compound.textPrimary)
-                    }
-                    
-                    if timelineItem.sender.displayName != nil, timelineItem.sender.isDisplayNameAmbiguous {
-                        Text(timelineItem.sender.id)
-                            .font(.compound.bodyXS)
-                            .foregroundStyle(.compound.textSecondary)
                     }
                 }
                 .lineLimit(1)
