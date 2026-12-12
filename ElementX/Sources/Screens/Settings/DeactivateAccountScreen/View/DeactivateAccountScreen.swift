@@ -16,7 +16,8 @@ struct DeactivateAccountScreen: View {
         Form {
             infoSection
             eraseDataSection
-            passwordSection
+            // No password section: Apple and Google accounts have no password, and the
+            // Freeway server deletes the account for whoever is signed in.
         }
         .compoundList()
         .safeAreaInset(edge: .bottom) {
@@ -24,7 +25,6 @@ struct DeactivateAccountScreen: View {
                 context.send(viewAction: .deactivate)
             }
             .buttonStyle(.compound(.primary))
-            .disabled(context.password.isEmpty)
             .padding(16)
             .background(Color.compound.bgSubtleSecondaryLevel0.ignoresSafeArea())
         }

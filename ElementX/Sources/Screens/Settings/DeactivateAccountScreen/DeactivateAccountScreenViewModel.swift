@@ -58,7 +58,7 @@ class DeactivateAccountScreenViewModel: DeactivateAccountScreenViewModelType, De
         
         MXLog.warning("Deactivating account.")
         
-        switch await clientProxy.deactivateAccount(password: state.bindings.password, eraseData: state.bindings.eraseData) {
+        switch await FreewayAccountDeletion.deleteAccount(eraseData: state.bindings.eraseData) {
         case .success:
             MXLog.info("Account deactivated.")
             actionsSubject.send(.accountDeactivated)
