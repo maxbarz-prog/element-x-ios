@@ -36,11 +36,9 @@ struct RoomDetailsScreen: View {
             
             securitySection
             
-            // Element offers only Block in one-to-one chats; Freeway offers Report there too.
             if let recipient = context.viewState.dmRecipientInfo?.member {
                 ignoreUserSection(user: recipient)
-            }
-            if context.viewState.reportRoomEnabled {
+            } else if context.viewState.reportRoomEnabled {
                 reportRoomSection
             }
             
