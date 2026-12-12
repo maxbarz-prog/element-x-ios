@@ -23,3 +23,5 @@
 "freeway_username_footer" = "其他人可以通过你的用户名找到并添加你。可使用 3–20 个字母、数字、点或下划线。";
 "freeway_username_invalid" = "请使用以字母开头的 3–20 个字母、数字、点或下划线。";
 "freeway_username_taken" = "该用户名不可用。";
+"freeway_delete_account_confirm_title" = "删除你的 Freeway 账户?";
+"freeway_delete_account_confirm_message" = "此操作无法撤销。你的账户和消息将被删除,你将退出登录。";

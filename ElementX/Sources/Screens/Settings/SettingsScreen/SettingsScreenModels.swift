@@ -26,6 +26,8 @@ enum SettingsScreenViewModelAction {
     
     case logout(hasOtherVerifiedDevice: Bool)
     case deactivateAccount
+    /// The account was deleted from Settings' own confirmation; the user is signed out.
+    case accountDeleted
     
     case mediaUploadQuality
     case appLock
@@ -128,6 +130,8 @@ enum SettingsScreenViewAction {
     
     case logout
     case deactivateAccount
+    /// The user confirmed "Delete account" in Settings' simple confirmation.
+    case confirmDeleteAccount
     
     case mediaUploadQuality
     case appLock

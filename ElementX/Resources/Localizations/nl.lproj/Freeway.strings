@@ -23,3 +23,5 @@
 "freeway_username_footer" = "Anderen kunnen je vinden en toevoegen met je gebruikersnaam. Gebruik 3–20 letters, cijfers, punten of underscores.";
 "freeway_username_invalid" = "Gebruik 3–20 letters, cijfers, punten of underscores, beginnend met een letter.";
 "freeway_username_taken" = "Die gebruikersnaam is niet beschikbaar.";
+"freeway_delete_account_confirm_title" = "Je Freeway-account verwijderen?";
+"freeway_delete_account_confirm_message" = "Dit kan niet ongedaan worden gemaakt. Je account en je berichten worden verwijderd en je wordt uitgelogd.";

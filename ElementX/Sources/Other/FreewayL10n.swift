@@ -62,6 +62,16 @@ nonisolated enum FreewayL10n {
         L10n.tr("Freeway", "freeway_username_taken")
     }
     
+    /// Delete your Freeway account?
+    static var deleteAccountConfirmTitle: String {
+        L10n.tr("Freeway", "freeway_delete_account_confirm_title")
+    }
+    
+    /// This can't be undone. Your account and your messages will be deleted, and you'll be signed out.
+    static var deleteAccountConfirmMessage: String {
+        L10n.tr("Freeway", "freeway_delete_account_confirm_message")
+    }
+    
     /// Sign out
     static var signOut: String {
         L10n.tr("Freeway", "freeway_sign_out")

@@ -23,3 +23,5 @@
 "freeway_username_footer" = "دیگران می‌توانند با نام کاربری شما را پیدا و اضافه کنند. از ۳ تا ۲۰ حرف، عدد، نقطه یا زیرخط استفاده کنید.";
 "freeway_username_invalid" = "از ۳ تا ۲۰ حرف انگلیسی، عدد، نقطه یا زیرخط استفاده کنید و با یک حرف شروع کنید.";
 "freeway_username_taken" = "این نام کاربری در دسترس نیست.";
+"freeway_delete_account_confirm_title" = "حساب Freeway شما حذف شود؟";
+"freeway_delete_account_confirm_message" = "این کار قابل بازگشت نیست. حساب و پیام‌های شما حذف می‌شوند و از حساب خارج می‌شوید.";

@@ -140,6 +140,8 @@ class SettingsScreenViewModel: SettingsScreenViewModelType, SettingsScreenViewMo
             Task { await logout() }
         case .deactivateAccount:
             actionsSubject.send(.deactivateAccount)
+        case .confirmDeleteAccount:
+            Task { await deleteAccount() }
             
         case .mediaUploadQuality:
             actionsSubject.send(.mediaUploadQuality)
@@ -218,6 +220,20 @@ class SettingsScreenViewModel: SettingsScreenViewModelType, SettingsScreenViewMo
     
     private static var failureIndicatorID: String {
         "\(Self.self)-Failure"
+    }
+    
+    /// Deletes the account and its messages through the Freeway server, then signs out.
+    private func deleteAccount() async {
+        showLoadingIndicator()
+        let result = await FreewayAccountDeletion.deleteAccount(eraseData: true)
+        hideLoadingIndicator()
+        switch result {
+        case .success:
+            actionsSubject.send(.accountDeleted)
+        case .failure(let failure):
+            MXLog.error("Deleting the account failed: \(failure)")
+            userIndicatorController.submitIndicator(UserIndicator(title: L10n.errorUnknown))
+        }
     }
     
     private func showLoadingIndicator(delay: Duration? = nil) {

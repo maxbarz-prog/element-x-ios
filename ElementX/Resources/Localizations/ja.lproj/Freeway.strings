@@ -23,3 +23,5 @@
 "freeway_username_footer" = "ユーザー名であなたを見つけて追加できます。英字・数字・ピリオド・アンダースコアを3〜20文字で。";
 "freeway_username_invalid" = "英字で始まる3〜20文字の英字・数字・ピリオド・アンダースコアを使ってください。";
 "freeway_username_taken" = "このユーザー名は使用できません。";
+"freeway_delete_account_confirm_title" = "Freewayのアカウントを削除しますか?";
+"freeway_delete_account_confirm_message" = "この操作は取り消せません。アカウントとメッセージが削除され、サインアウトされます。";

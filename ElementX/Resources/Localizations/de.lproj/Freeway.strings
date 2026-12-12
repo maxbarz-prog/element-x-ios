@@ -23,3 +23,5 @@
 "freeway_username_footer" = "Andere können dich über deinen Benutzernamen finden und hinzufügen. 3–20 Buchstaben, Zahlen, Punkte oder Unterstriche.";
 "freeway_username_invalid" = "3–20 Buchstaben, Zahlen, Punkte oder Unterstriche, beginnend mit einem Buchstaben.";
 "freeway_username_taken" = "Dieser Benutzername ist nicht verfügbar.";
+"freeway_delete_account_confirm_title" = "Dein Freeway-Konto löschen?";
+"freeway_delete_account_confirm_message" = "Das kann nicht rückgängig gemacht werden. Dein Konto und deine Nachrichten werden gelöscht und du wirst abgemeldet.";

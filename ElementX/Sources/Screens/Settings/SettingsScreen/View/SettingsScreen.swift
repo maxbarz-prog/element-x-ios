@@ -14,6 +14,7 @@ struct SettingsScreen: View {
     @Bindable var context: SettingsScreenViewModel.Context
     
     @State private var isConfirmingSignOut = false
+    @State private var isConfirmingDeleteAccount = false
     @State private var isEditingUsername = false
     @AppStorage(FreewayTranslationSettings.languageKey) private var translationLanguage = FreewayTranslationSettings.automaticLanguage
     
@@ -159,12 +160,21 @@ struct SettingsScreen: View {
                     }
             
             if context.viewState.showAccountDeactivation {
+                // A plain question like Sign out, instead of Element's separate deletion page.
                 ListRow(label: .action(title: L10n.actionDeleteAccount,
                                        icon: \.delete,
                                        role: .destructive),
-                        kind: .navigationLink {
-                            context.send(viewAction: .deactivateAccount)
+                        kind: .button {
+                            isConfirmingDeleteAccount = true
                         })
+                        .confirmationDialog(FreewayL10n.deleteAccountConfirmTitle, isPresented: $isConfirmingDeleteAccount, titleVisibility: .visible) {
+                            Button(L10n.actionDeleteAccount, role: .destructive) {
+                                context.send(viewAction: .confirmDeleteAccount)
+                            }
+                            Button(L10n.actionCancel, role: .cancel) { }
+                        } message: {
+                            Text(FreewayL10n.deleteAccountConfirmMessage)
+                        }
             }
         }
     }

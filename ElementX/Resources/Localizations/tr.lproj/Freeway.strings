@@ -23,3 +23,5 @@
 "freeway_username_footer" = "İnsanlar seni kullanıcı adınla bulup ekleyebilir. 3–20 harf, rakam, nokta veya alt çizgi kullan.";
 "freeway_username_invalid" = "Harfle başlayan 3–20 harf, rakam, nokta veya alt çizgi kullan.";
 "freeway_username_taken" = "Bu kullanıcı adı kullanılamıyor.";
+"freeway_delete_account_confirm_title" = "Freeway hesabın silinsin mi?";
+"freeway_delete_account_confirm_message" = "Bu işlem geri alınamaz. Hesabın ve mesajların silinecek ve oturumun kapatılacak.";

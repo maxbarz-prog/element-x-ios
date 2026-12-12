@@ -23,3 +23,5 @@
 "freeway_username_footer" = "On peut te trouver et t'ajouter grâce à ton nom d'utilisateur. Utilise 3 à 20 lettres, chiffres, points ou tirets bas.";
 "freeway_username_invalid" = "Utilise 3 à 20 lettres, chiffres, points ou tirets bas, en commençant par une lettre.";
 "freeway_username_taken" = "Ce nom d'utilisateur n'est pas disponible.";
+"freeway_delete_account_confirm_title" = "Supprimer ton compte Freeway ?";
+"freeway_delete_account_confirm_message" = "Cette action est définitive. Ton compte et tes messages seront supprimés, et tu seras déconnecté.";

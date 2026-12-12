@@ -126,6 +126,8 @@ class SettingsFlowCoordinator: FlowCoordinatorProtocol {
                     actionsSubject.send(.runLogoutFlow(hasOtherVerifiedDevice: hasOtherVerifiedDevice))
                 case .deactivateAccount:
                     presentDeactivateAccount()
+                case .accountDeleted:
+                    actionsSubject.send(.accountDeactivated)
                     
                 case .mediaUploadQuality:
                     presentMediaUploadQualitySettings()

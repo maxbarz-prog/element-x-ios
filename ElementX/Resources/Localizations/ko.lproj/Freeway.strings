@@ -23,3 +23,5 @@
 "freeway_username_footer" = "다른 사람이 사용자 이름으로 나를 찾아 추가할 수 있어요. 영문자, 숫자, 마침표, 밑줄 3~20자를 사용하세요.";
 "freeway_username_invalid" = "영문자로 시작하는 3~20자의 영문자, 숫자, 마침표, 밑줄을 사용하세요.";
 "freeway_username_taken" = "사용할 수 없는 사용자 이름이에요.";
+"freeway_delete_account_confirm_title" = "Freeway 계정을 삭제할까요?";
+"freeway_delete_account_confirm_message" = "이 작업은 되돌릴 수 없어요. 계정과 메시지가 삭제되고 로그아웃됩니다.";

@@ -34,6 +34,7 @@ enum SettingsScreenCoordinatorAction {
     
     case logout(hasOtherVerifiedDevice: Bool)
     case deactivateAccount
+    case accountDeleted
     
     case mediaUploadQuality
     case appLock
@@ -98,6 +99,8 @@ final class SettingsScreenCoordinator: CoordinatorProtocol {
                     actionsSubject.send(.logout(hasOtherVerifiedDevice: hasOtherVerifiedDevice))
                 case .deactivateAccount:
                     actionsSubject.send(.deactivateAccount)
+                case .accountDeleted:
+                    actionsSubject.send(.accountDeleted)
                     
                 case .mediaUploadQuality:
                     actionsSubject.send(.mediaUploadQuality)
