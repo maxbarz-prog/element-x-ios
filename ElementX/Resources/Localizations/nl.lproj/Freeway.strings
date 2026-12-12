@@ -25,3 +25,4 @@
 "freeway_username_taken" = "Die gebruikersnaam is niet beschikbaar.";
 "freeway_delete_account_confirm_title" = "Je Freeway-account verwijderen?";
 "freeway_delete_account_confirm_message" = "Dit kan niet ongedaan worden gemaakt. Je account en je berichten worden verwijderd en je wordt uitgelogd.";
+"freeway_deleted_account" = "Verwijderd account";

@@ -25,3 +25,4 @@
 "freeway_username_taken" = "Tên người dùng này không khả dụng.";
 "freeway_delete_account_confirm_title" = "Xóa tài khoản Freeway của bạn?";
 "freeway_delete_account_confirm_message" = "Hành động này không thể hoàn tác. Tài khoản và tin nhắn của bạn sẽ bị xóa và bạn sẽ được đăng xuất.";
+"freeway_deleted_account" = "Tài khoản đã xóa";

@@ -25,3 +25,4 @@
 "freeway_username_taken" = "このユーザー名は使用できません。";
 "freeway_delete_account_confirm_title" = "Freewayのアカウントを削除しますか?";
 "freeway_delete_account_confirm_message" = "この操作は取り消せません。アカウントとメッセージが削除され、サインアウトされます。";
+"freeway_deleted_account" = "削除されたアカウント";

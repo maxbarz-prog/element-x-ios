@@ -23,7 +23,7 @@ nonisolated struct RoomInfoProxy: RoomInfoProxyProtocol {
     }
     
     var displayName: String? {
-        roomInfo.displayName
+        roomInfo.displayName?.freewayRoomName
     }
     
     // periphery:ignore - might be useful to have

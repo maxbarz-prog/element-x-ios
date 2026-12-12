@@ -25,3 +25,4 @@
 "freeway_username_taken" = "Dieser Benutzername ist nicht verfügbar.";
 "freeway_delete_account_confirm_title" = "Dein Freeway-Konto löschen?";
 "freeway_delete_account_confirm_message" = "Das kann nicht rückgängig gemacht werden. Dein Konto und deine Nachrichten werden gelöscht und du wirst abgemeldet.";
+"freeway_deleted_account" = "Gelöschtes Konto";

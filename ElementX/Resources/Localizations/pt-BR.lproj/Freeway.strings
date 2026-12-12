@@ -25,3 +25,4 @@
 "freeway_username_taken" = "Esse nome de usuário não está disponível.";
 "freeway_delete_account_confirm_title" = "Excluir sua conta do Freeway?";
 "freeway_delete_account_confirm_message" = "Essa ação não pode ser desfeita. Sua conta e suas mensagens serão excluídas, e você sairá do app.";
+"freeway_deleted_account" = "Conta excluída";

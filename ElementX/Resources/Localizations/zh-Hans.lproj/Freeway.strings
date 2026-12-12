@@ -25,3 +25,4 @@
 "freeway_username_taken" = "该用户名不可用。";
 "freeway_delete_account_confirm_title" = "删除你的 Freeway 账户?";
 "freeway_delete_account_confirm_message" = "此操作无法撤销。你的账户和消息将被删除,你将退出登录。";
+"freeway_deleted_account" = "已删除的账户";

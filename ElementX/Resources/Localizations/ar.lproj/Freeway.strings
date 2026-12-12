@@ -25,3 +25,4 @@
 "freeway_username_taken" = "اسم المستخدم هذا غير متاح.";
 "freeway_delete_account_confirm_title" = "هل تريد حذف حسابك على Freeway؟";
 "freeway_delete_account_confirm_message" = "لا يمكن التراجع عن ذلك. سيتم حذف حسابك ورسائلك، وسيتم تسجيل خروجك.";
+"freeway_deleted_account" = "حساب محذوف";

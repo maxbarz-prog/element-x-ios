@@ -25,3 +25,4 @@
 "freeway_username_taken" = "یہ صارف نام دستیاب نہیں ہے۔";
 "freeway_delete_account_confirm_title" = "اپنا Freeway اکاؤنٹ حذف کریں؟";
 "freeway_delete_account_confirm_message" = "یہ عمل واپس نہیں ہو سکتا۔ آپ کا اکاؤنٹ اور پیغامات حذف ہو جائیں گے اور آپ سائن آؤٹ ہو جائیں گے۔";
+"freeway_deleted_account" = "حذف شدہ اکاؤنٹ";

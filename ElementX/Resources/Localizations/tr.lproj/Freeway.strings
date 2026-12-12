@@ -25,3 +25,4 @@
 "freeway_username_taken" = "Bu kullanıcı adı kullanılamıyor.";
 "freeway_delete_account_confirm_title" = "Freeway hesabın silinsin mi?";
 "freeway_delete_account_confirm_message" = "Bu işlem geri alınamaz. Hesabın ve mesajların silinecek ve oturumun kapatılacak.";
+"freeway_deleted_account" = "Silinmiş hesap";

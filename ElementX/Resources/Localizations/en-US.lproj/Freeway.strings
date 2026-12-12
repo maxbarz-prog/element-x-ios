@@ -36,3 +36,4 @@
 "freeway_username_taken" = "That username isn't available.";
 "freeway_delete_account_confirm_title" = "Delete your Freeway account?";
 "freeway_delete_account_confirm_message" = "This can't be undone. Your account and your messages will be deleted, and you'll be signed out.";
+"freeway_deleted_account" = "Deleted account";

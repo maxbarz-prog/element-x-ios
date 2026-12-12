@@ -25,3 +25,4 @@
 "freeway_username_taken" = "Это имя пользователя недоступно.";
 "freeway_delete_account_confirm_title" = "Удалить аккаунт Freeway?";
 "freeway_delete_account_confirm_message" = "Это действие нельзя отменить. Ваш аккаунт и сообщения будут удалены, и вы выйдете из приложения.";
+"freeway_deleted_account" = "Удалённый аккаунт";

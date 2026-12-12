@@ -25,3 +25,4 @@
 "freeway_username_taken" = "Nama pengguna itu tidak tersedia.";
 "freeway_delete_account_confirm_title" = "Hapus akun Freeway kamu?";
 "freeway_delete_account_confirm_message" = "Tindakan ini tidak bisa dibatalkan. Akun dan pesanmu akan dihapus, dan kamu akan keluar.";
+"freeway_deleted_account" = "Akun dihapus";

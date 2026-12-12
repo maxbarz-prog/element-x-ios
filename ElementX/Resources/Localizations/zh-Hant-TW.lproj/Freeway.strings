@@ -25,3 +25,4 @@
 "freeway_username_taken" = "此使用者名稱無法使用。";
 "freeway_delete_account_confirm_title" = "要刪除你的 Freeway 帳號嗎?";
 "freeway_delete_account_confirm_message" = "此操作無法復原。你的帳號和訊息將被刪除,你將會登出。";
+"freeway_deleted_account" = "已刪除的帳號";

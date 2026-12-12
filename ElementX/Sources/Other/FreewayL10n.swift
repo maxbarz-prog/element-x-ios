@@ -72,6 +72,11 @@ nonisolated enum FreewayL10n {
         L10n.tr("Freeway", "freeway_delete_account_confirm_message")
     }
     
+    /// Deleted account
+    static var deletedAccount: String {
+        L10n.tr("Freeway", "freeway_deleted_account")
+    }
+    
     /// Sign out
     static var signOut: String {
         L10n.tr("Freeway", "freeway_sign_out")

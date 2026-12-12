@@ -25,3 +25,4 @@
 "freeway_username_taken" = "Це ім'я користувача недоступне.";
 "freeway_delete_account_confirm_title" = "Видалити обліковий запис Freeway?";
 "freeway_delete_account_confirm_message" = "Цю дію не можна скасувати. Ваш обліковий запис і повідомлення буде видалено, і ви вийдете з програми.";
+"freeway_deleted_account" = "Видалений обліковий запис";

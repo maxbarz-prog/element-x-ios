@@ -25,3 +25,4 @@
 "freeway_username_taken" = "Esse nome de utilizador não está disponível.";
 "freeway_delete_account_confirm_title" = "Eliminar a tua conta Freeway?";
 "freeway_delete_account_confirm_message" = "Esta ação não pode ser desfeita. A tua conta e as tuas mensagens serão eliminadas e a tua sessão será terminada.";
+"freeway_deleted_account" = "Conta eliminada";

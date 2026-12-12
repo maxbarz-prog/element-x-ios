@@ -25,3 +25,4 @@
 "freeway_username_taken" = "Ta nazwa użytkownika jest niedostępna.";
 "freeway_delete_account_confirm_title" = "Usunąć konto Freeway?";
 "freeway_delete_account_confirm_message" = "Tej operacji nie można cofnąć. Twoje konto i wiadomości zostaną usunięte, a Ty zostaniesz wylogowany.";
+"freeway_deleted_account" = "Usunięte konto";
