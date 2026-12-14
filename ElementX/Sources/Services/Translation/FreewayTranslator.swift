@@ -56,6 +56,33 @@ nonisolated enum FreewayTranslationSettings {
     static func name(for language: String) -> String {
         Locale(identifier: language).localizedString(forIdentifier: language)?.localizedCapitalized ?? language
     }
+    
+    /// The language's name with the flag of the country most associated with it, e.g. `🇹🇭 ไทย`, so it's easy to spot in a long list.
+    static func flaggedName(for language: String) -> String {
+        guard let region = flagRegions[language] else { return name(for: language) }
+        // Each letter of the country code becomes its "regional indicator" symbol; two of them make the flag.
+        var flag = String.UnicodeScalarView()
+        for letter in region.unicodeScalars {
+            if let indicator = UnicodeScalar(127_397 + letter.value) {
+                flag.append(indicator)
+            }
+        }
+        return "\(String(flag)) \(name(for: language))"
+    }
+    
+    /// The country whose flag stands for each language (a language spoken in many countries gets its best-known one).
+    private static let flagRegions = [
+        "af": "ZA", "sq": "AL", "am": "ET", "ar": "SA", "hy": "AM", "az": "AZ", "eu": "ES", "be": "BY", "bn": "BD",
+        "bs": "BA", "bg": "BG", "my": "MM", "yue": "HK", "ca": "AD", "zh-Hans": "CN", "zh-Hant": "TW", "hr": "HR",
+        "cs": "CZ", "da": "DK", "nl": "NL", "en": "GB", "et": "EE", "fil": "PH", "fi": "FI", "fr": "FR", "gl": "ES",
+        "ka": "GE", "de": "DE", "el": "GR", "gu": "IN", "ha": "NG", "he": "IL", "hi": "IN", "hu": "HU", "is": "IS",
+        "ig": "NG", "id": "ID", "ga": "IE", "it": "IT", "ja": "JP", "kn": "IN", "kk": "KZ", "km": "KH", "ko": "KR",
+        "ky": "KG", "lo": "LA", "lv": "LV", "lt": "LT", "mk": "MK", "ms": "MY", "ml": "IN", "mt": "MT", "mr": "IN",
+        "mn": "MN", "ne": "NP", "nb": "NO", "ps": "AF", "fa": "IR", "pl": "PL", "pt": "BR", "pa": "IN", "ro": "RO",
+        "ru": "RU", "sr": "RS", "si": "LK", "sk": "SK", "sl": "SI", "so": "SO", "es": "ES", "sw": "TZ", "sv": "SE",
+        "tg": "TJ", "ta": "IN", "te": "IN", "th": "TH", "tr": "TR", "tk": "TM", "uk": "UA", "ur": "PK", "uz": "UZ",
+        "vi": "VN", "cy": "GB", "xh": "ZA", "yo": "NG", "zu": "ZA"
+    ]
 }
 
 /// Translates incoming messages through the Freeway translation service and remembers the results.

@@ -83,7 +83,8 @@ targets:
           INStartCallIntent,
         ]
         NSCameraUsageDescription: To take pictures or videos and send them as a message $(APP_DISPLAY_NAME) needs access to the camera.
-        NSMicrophoneUsageDescription: To record and send messages with audio, $(APP_DISPLAY_NAME) needs to access the microphone.
+        NSMicrophoneUsageDescription: $(APP_DISPLAY_NAME) uses the microphone so you can speak your messages instead of typing them, and for voice calls.
+        NSSpeechRecognitionUsageDescription: $(APP_DISPLAY_NAME) turns what you say into text on your iPhone, so you can speak your messages instead of typing them.
         NSPhotoLibraryAddUsageDescription: This lets you save images and videos to your photo library.
         NSLocationWhenInUseUsageDescription: Grant location access so that $(APP_DISPLAY_NAME) can share your location.
         NSLocationAlwaysAndWhenInUseUsageDescription: To share your live location, $(APP_DISPLAY_NAME) needs location access when the app is in the background.

@@ -210,7 +210,7 @@ struct SettingsScreen: View {
     
     private var translationLanguageItems: [(title: String, tag: String)] {
         [(title: FreewayL10n.translationLanguageAutomatic, tag: FreewayTranslationSettings.automaticLanguage)]
-            + FreewayTranslationSettings.languages.map { (title: FreewayTranslationSettings.name(for: $0), tag: $0) }
+            + FreewayTranslationSettings.languages.map { (title: FreewayTranslationSettings.flaggedName(for: $0), tag: $0) }
     }
     
     private var appSettingsSection: some View {
