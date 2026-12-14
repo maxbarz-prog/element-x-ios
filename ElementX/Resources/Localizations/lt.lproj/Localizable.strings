@@ -1418,7 +1418,7 @@
 "screen_room_timeline_add_reaction" = "Pridėti reakciją";
 "screen_room_timeline_beginning_of_room" = "Tai yra %1$@ pradžia.";
 "screen_room_timeline_beginning_of_room_no_name" = "Tai yra šio pokalbio pradžia.";
-"screen_room_timeline_legacy_call" = "Unsupported call. Ask if the caller can use the new Element X app.";
+"screen_room_timeline_legacy_call" = "Unsupported call. Ask if the caller can use the new Freeway app.";
 "screen_room_timeline_less_reactions" = "Rodyti mažiau";
 "screen_room_timeline_message_copied" = "Žinutė nukopijuota";
 "screen_room_timeline_no_permission_to_post" = "Neturite leidimą skelbti šiame kambaryje.";

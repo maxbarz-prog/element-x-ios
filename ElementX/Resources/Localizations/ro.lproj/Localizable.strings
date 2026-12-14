@@ -1418,7 +1418,7 @@
 "screen_room_timeline_add_reaction" = "Adăugați o reacție";
 "screen_room_timeline_beginning_of_room" = "Acesta este începutul %1$@.";
 "screen_room_timeline_beginning_of_room_no_name" = "Acesta este începutul acestei conversații.";
-"screen_room_timeline_legacy_call" = "Apel incompatibil. Întrebați apelantul dacă poate utiliza noua aplicație Element X.";
+"screen_room_timeline_legacy_call" = "Apel incompatibil. Întrebați apelantul dacă poate utiliza noua aplicație Freeway.";
 "screen_room_timeline_less_reactions" = "Afișați mai puțin";
 "screen_room_timeline_message_copied" = "Mesaj copiat";
 "screen_room_timeline_no_permission_to_post" = "Nu aveți permisiunea de a posta în această cameră";
