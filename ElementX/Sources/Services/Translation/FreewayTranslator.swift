@@ -35,9 +35,14 @@ nonisolated enum FreewayTranslationSettings {
     /// Stored when the user wants messages in their phone's language.
     static let automaticLanguage = ""
     
-    /// The languages offered in settings, as BCP-47 codes.
-    static let languages = ["en", "zh-Hans", "zh-Hant", "th", "ru", "ar", "es", "fr", "de", "pt", "id", "ja", "ko",
-                            "tr", "vi", "it", "uk", "fa", "ur", "hi", "bn", "ms", "fil", "pl", "nl"]
+    /// The languages offered in settings, as BCP-47 codes, in English alphabetical order.
+    /// The server's AI translator handles any of these; quality is best for the widely written ones.
+    static let languages = ["af", "sq", "am", "ar", "hy", "az", "eu", "be", "bn", "bs", "bg", "my", "yue", "ca",
+                            "zh-Hans", "zh-Hant", "hr", "cs", "da", "nl", "en", "et", "fil", "fi", "fr", "gl", "ka",
+                            "de", "el", "gu", "ha", "he", "hi", "hu", "is", "ig", "id", "ga", "it", "ja", "kn", "kk",
+                            "km", "ko", "ky", "lo", "lv", "lt", "mk", "ms", "ml", "mt", "mr", "mn", "ne", "nb", "ps",
+                            "fa", "pl", "pt", "pa", "ro", "ru", "sr", "si", "sk", "sl", "so", "es", "sw", "sv", "tg",
+                            "ta", "te", "th", "tr", "tk", "uk", "ur", "uz", "vi", "cy", "xh", "yo", "zu"]
     
     static var deviceLanguage: String {
         Locale.preferredLanguages.first ?? "en"
