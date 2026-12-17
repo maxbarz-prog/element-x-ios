@@ -26,3 +26,12 @@
 "freeway_delete_account_confirm_title" = "Freewayのアカウントを削除しますか?";
 "freeway_delete_account_confirm_message" = "この操作は取り消せません。アカウントとメッセージが削除され、サインアウトされます。";
 "freeway_deleted_account" = "削除されたアカウント";
+"freeway_contact_qr_show_title" = "マイQRコード";
+"freeway_contact_qr_show_message" = "このコードを相手にスキャンしてもらうと、チャットを始められます。";
+"freeway_contact_qr_scan_title" = "QRコードをスキャン";
+"freeway_contact_qr_scan_message" = "相手のFreeway QRコードにカメラを向けてください。";
+"freeway_contact_qr_invalid" = "Freewayのコードまたはリンクではありません。";
+"freeway_contact_qr_camera_denied" = "QRコードをスキャンするには、設定でカメラへのアクセスを許可してください。";
+"freeway_contact_link_copy" = "リンクをコピー";
+"freeway_contact_link_copied" = "コピーしました";
+"freeway_contact_link_paste" = "リンクを貼り付け";

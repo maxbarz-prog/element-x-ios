@@ -26,3 +26,12 @@
 "freeway_delete_account_confirm_title" = "Удалить аккаунт Freeway?";
 "freeway_delete_account_confirm_message" = "Это действие нельзя отменить. Ваш аккаунт и сообщения будут удалены, и вы выйдете из приложения.";
 "freeway_deleted_account" = "Удалённый аккаунт";
+"freeway_contact_qr_show_title" = "Мой QR-код";
+"freeway_contact_qr_show_message" = "Попросите кого-нибудь отсканировать этот код, чтобы начать с вами чат.";
+"freeway_contact_qr_scan_title" = "Сканировать QR-код";
+"freeway_contact_qr_scan_message" = "Наведите камеру на QR-код Freeway другого человека.";
+"freeway_contact_qr_invalid" = "Это не код и не ссылка Freeway.";
+"freeway_contact_qr_camera_denied" = "Разрешите доступ к камере в Настройках, чтобы сканировать QR-коды.";
+"freeway_contact_link_copy" = "Копировать ссылку";
+"freeway_contact_link_copied" = "Скопировано";
+"freeway_contact_link_paste" = "Вставить ссылку";

@@ -26,3 +26,12 @@
 "freeway_delete_account_confirm_title" = "Je Freeway-account verwijderen?";
 "freeway_delete_account_confirm_message" = "Dit kan niet ongedaan worden gemaakt. Je account en je berichten worden verwijderd en je wordt uitgelogd.";
 "freeway_deleted_account" = "Verwijderd account";
+"freeway_contact_qr_show_title" = "Mijn QR-code";
+"freeway_contact_qr_show_message" = "Laat iemand deze code scannen om met je te chatten.";
+"freeway_contact_qr_scan_title" = "QR-code scannen";
+"freeway_contact_qr_scan_message" = "Richt de camera op iemands Freeway-QR-code.";
+"freeway_contact_qr_invalid" = "Dat is geen Freeway-code of -link.";
+"freeway_contact_qr_camera_denied" = "Geef in Instellingen toegang tot de camera om QR-codes te scannen.";
+"freeway_contact_link_copy" = "Link kopiëren";
+"freeway_contact_link_copied" = "Gekopieerd";
+"freeway_contact_link_paste" = "Link plakken";

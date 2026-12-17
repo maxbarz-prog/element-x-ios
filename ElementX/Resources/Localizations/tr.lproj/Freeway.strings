@@ -26,3 +26,12 @@
 "freeway_delete_account_confirm_title" = "Freeway hesabın silinsin mi?";
 "freeway_delete_account_confirm_message" = "Bu işlem geri alınamaz. Hesabın ve mesajların silinecek ve oturumun kapatılacak.";
 "freeway_deleted_account" = "Silinmiş hesap";
+"freeway_contact_qr_show_title" = "QR kodum";
+"freeway_contact_qr_show_message" = "Seninle sohbet başlatması için birine bu kodu okut.";
+"freeway_contact_qr_scan_title" = "QR kodu tara";
+"freeway_contact_qr_scan_message" = "Kamerayı birinin Freeway QR koduna doğrult.";
+"freeway_contact_qr_invalid" = "Bu bir Freeway kodu veya bağlantısı değil.";
+"freeway_contact_qr_camera_denied" = "QR kodlarını taramak için Ayarlar'dan kamera erişimine izin ver.";
+"freeway_contact_link_copy" = "Bağlantıyı kopyala";
+"freeway_contact_link_copied" = "Kopyalandı";
+"freeway_contact_link_paste" = "Bağlantı yapıştır";

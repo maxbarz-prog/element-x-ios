@@ -26,3 +26,12 @@
 "freeway_delete_account_confirm_title" = "Supprimer ton compte Freeway ?";
 "freeway_delete_account_confirm_message" = "Cette action est définitive. Ton compte et tes messages seront supprimés, et tu seras déconnecté.";
 "freeway_deleted_account" = "Compte supprimé";
+"freeway_contact_qr_show_title" = "Mon code QR";
+"freeway_contact_qr_show_message" = "Fais scanner ce code à quelqu'un pour qu'il puisse discuter avec toi.";
+"freeway_contact_qr_scan_title" = "Scanner un code QR";
+"freeway_contact_qr_scan_message" = "Pointe l'appareil photo vers le code QR Freeway de quelqu'un.";
+"freeway_contact_qr_invalid" = "Ce n'est pas un code ou un lien Freeway.";
+"freeway_contact_qr_camera_denied" = "Autorise l'accès à l'appareil photo dans Réglages pour scanner les codes QR.";
+"freeway_contact_link_copy" = "Copier le lien";
+"freeway_contact_link_copied" = "Copié";
+"freeway_contact_link_paste" = "Coller un lien";

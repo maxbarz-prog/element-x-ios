@@ -26,3 +26,12 @@
 "freeway_delete_account_confirm_title" = "اپنا Freeway اکاؤنٹ حذف کریں؟";
 "freeway_delete_account_confirm_message" = "یہ عمل واپس نہیں ہو سکتا۔ آپ کا اکاؤنٹ اور پیغامات حذف ہو جائیں گے اور آپ سائن آؤٹ ہو جائیں گے۔";
 "freeway_deleted_account" = "حذف شدہ اکاؤنٹ";
+"freeway_contact_qr_show_title" = "میرا QR کوڈ";
+"freeway_contact_qr_show_message" = "کسی کو یہ کوڈ اسکین کرنے دیں تاکہ وہ آپ سے چیٹ شروع کر سکے۔";
+"freeway_contact_qr_scan_title" = "QR کوڈ اسکین کریں";
+"freeway_contact_qr_scan_message" = "کیمرا کسی کے Freeway QR کوڈ کی طرف کریں۔";
+"freeway_contact_qr_invalid" = "یہ Freeway کا کوڈ یا لنک نہیں ہے۔";
+"freeway_contact_qr_camera_denied" = "QR کوڈ اسکین کرنے کے لیے ترتیبات میں کیمرے تک رسائی کی اجازت دیں۔";
+"freeway_contact_link_copy" = "لنک کاپی کریں";
+"freeway_contact_link_copied" = "کاپی ہو گیا";
+"freeway_contact_link_paste" = "لنک پیسٹ کریں";

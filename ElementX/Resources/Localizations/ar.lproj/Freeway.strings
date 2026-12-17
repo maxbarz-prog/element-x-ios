@@ -26,3 +26,12 @@
 "freeway_delete_account_confirm_title" = "هل تريد حذف حسابك على Freeway؟";
 "freeway_delete_account_confirm_message" = "لا يمكن التراجع عن ذلك. سيتم حذف حسابك ورسائلك، وسيتم تسجيل خروجك.";
 "freeway_deleted_account" = "حساب محذوف";
+"freeway_contact_qr_show_title" = "رمز QR الخاص بي";
+"freeway_contact_qr_show_message" = "اطلب من أحدهم مسح هذا الرمز لبدء الدردشة معك.";
+"freeway_contact_qr_scan_title" = "مسح رمز QR";
+"freeway_contact_qr_scan_message" = "وجّه الكاميرا نحو رمز QR الخاص بشخص على Freeway.";
+"freeway_contact_qr_invalid" = "هذا ليس رمزًا أو رابطًا من Freeway.";
+"freeway_contact_qr_camera_denied" = "اسمح بالوصول إلى الكاميرا من الإعدادات لمسح رموز QR.";
+"freeway_contact_link_copy" = "نسخ الرابط";
+"freeway_contact_link_copied" = "تم النسخ";
+"freeway_contact_link_paste" = "لصق رابط";

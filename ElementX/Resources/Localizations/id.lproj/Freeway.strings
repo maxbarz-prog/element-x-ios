@@ -26,3 +26,12 @@
 "freeway_delete_account_confirm_title" = "Hapus akun Freeway kamu?";
 "freeway_delete_account_confirm_message" = "Tindakan ini tidak bisa dibatalkan. Akun dan pesanmu akan dihapus, dan kamu akan keluar.";
 "freeway_deleted_account" = "Akun dihapus";
+"freeway_contact_qr_show_title" = "Kode QR saya";
+"freeway_contact_qr_show_message" = "Minta seseorang memindai kode ini untuk mulai chat denganmu.";
+"freeway_contact_qr_scan_title" = "Pindai kode QR";
+"freeway_contact_qr_scan_message" = "Arahkan kamera ke kode QR Freeway milik seseorang.";
+"freeway_contact_qr_invalid" = "Itu bukan kode atau tautan Freeway.";
+"freeway_contact_qr_camera_denied" = "Izinkan akses kamera di Pengaturan untuk memindai kode QR.";
+"freeway_contact_link_copy" = "Salin tautan";
+"freeway_contact_link_copied" = "Disalin";
+"freeway_contact_link_paste" = "Tempel tautan";

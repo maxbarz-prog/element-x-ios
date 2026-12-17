@@ -26,3 +26,12 @@
 "freeway_delete_account_confirm_title" = "Dein Freeway-Konto löschen?";
 "freeway_delete_account_confirm_message" = "Das kann nicht rückgängig gemacht werden. Dein Konto und deine Nachrichten werden gelöscht und du wirst abgemeldet.";
 "freeway_deleted_account" = "Gelöschtes Konto";
+"freeway_contact_qr_show_title" = "Mein QR-Code";
+"freeway_contact_qr_show_message" = "Lass jemanden diesen Code scannen, um mit dir zu chatten.";
+"freeway_contact_qr_scan_title" = "QR-Code scannen";
+"freeway_contact_qr_scan_message" = "Richte die Kamera auf den Freeway-QR-Code einer Person.";
+"freeway_contact_qr_invalid" = "Das ist kein Freeway-Code oder -Link.";
+"freeway_contact_qr_camera_denied" = "Erlaube in den Einstellungen den Kamerazugriff, um QR-Codes zu scannen.";
+"freeway_contact_link_copy" = "Link kopieren";
+"freeway_contact_link_copied" = "Kopiert";
+"freeway_contact_link_paste" = "Link einfügen";
