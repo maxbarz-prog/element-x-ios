@@ -82,13 +82,6 @@ struct UserProfileScreen: View {
                 .accessibilityLabel(L10n.a11yStartVideoCall)
                 .buttonStyle(FormActionButtonStyle(title: L10n.commonVideo))
             }
-            
-            if let permalink = context.viewState.permalink {
-                ShareLink(item: permalink) {
-                    CompoundIcon(\.shareIos)
-                }
-                .buttonStyle(FormActionButtonStyle(title: L10n.actionShare))
-            }
         }
     }
     

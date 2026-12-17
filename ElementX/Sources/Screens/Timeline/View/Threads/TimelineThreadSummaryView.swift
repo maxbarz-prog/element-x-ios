@@ -63,7 +63,8 @@ struct TimelineThreadSummaryView: View {
                                sender: sender,
                                plainBody: content.body,
                                formattedBody: content.formattedBody,
-                               numberOfReplies: numberOfReplies)
+                               numberOfReplies: numberOfReplies,
+                               translatesBody: true)
                 case .video(let content):
                     ThreadView(senderID: senderID,
                                sender: sender,
@@ -133,6 +134,8 @@ struct TimelineThreadSummaryView: View {
         let plainBody: String
         let formattedBody: AttributedString?
         let numberOfReplies: Int
+        /// Whether the latest reply is text that is shown in the reader's language when someone else wrote it.
+        var translatesBody = false
         
         var body: some View {
             HStack(spacing: 4) {
@@ -151,14 +154,16 @@ struct TimelineThreadSummaryView: View {
                                     mediaProvider: context.mediaProvider)
                     .accessibilityHidden(true)
                 
-                Text(sender?.disambiguatedDisplayName ?? senderID)
+                Text(sender?.disambiguatedDisplayName ?? senderID.userIDLocalpart)
                     .font(.compound.bodyXSSemibold)
                     .foregroundColor(.compound.textPrimary)
-                    .accessibilityLabel(L10n.commonInReplyTo(sender?.disambiguatedDisplayName ?? senderID))
+                    .accessibilityLabel(L10n.commonInReplyTo(sender?.disambiguatedDisplayName ?? senderID.userIDLocalpart))
                 
-                Text(context.viewState.buildMessagePreview(formattedBody: formattedBody, plainBody: plainBody))
-                    .font(.compound.bodyXS)
-                    .foregroundColor(.compound.textSecondary)
+                FreewayTranslatedText(plainBody, isIncoming: translatesBody && senderID != context.viewState.ownUserID) { replacement in
+                    Text(replacement ?? context.viewState.buildMessagePreview(formattedBody: formattedBody, plainBody: plainBody))
+                        .font(.compound.bodyXS)
+                        .foregroundColor(.compound.textSecondary)
+                }
             }
             .accessibilityElement(children: .combine)
             .lineLimit(1)

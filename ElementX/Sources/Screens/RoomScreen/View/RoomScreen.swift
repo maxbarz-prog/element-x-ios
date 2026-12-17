@@ -164,7 +164,8 @@ struct RoomScreen: View {
     private var pinnedItemsBanner: some View {
         PinnedItemsBannerView(state: context.viewState.pinnedEventsBannerState,
                               onMainButtonTap: { context.send(viewAction: .tappedPinnedEventsBanner) },
-                              onViewAllButtonTap: { context.send(viewAction: .viewAllPins) })
+                              onViewAllButtonTap: { context.send(viewAction: .viewAllPins) },
+                              translatableText: context.viewState.selectedPinnedEventText)
     }
     
     private var knockRequestsBanner: some View {

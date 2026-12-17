@@ -89,11 +89,14 @@ private struct RoomThreadListCell: View {
     @ViewBuilder
     private var rootMessageDetails: some View {
         if let message = item.rootMessageDetails.message {
-            Text(message)
-                .font(.compound.bodyMD)
-                .foregroundColor(.compound.textSecondary)
-                .lineLimit(1)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            FreewayTranslatedText(item.rootMessageDetails.translatableText ?? "",
+                                  isIncoming: item.rootMessageDetails.translatableText != nil) { replacement in
+                Text(replacement.map(AttributedString.init) ?? message)
+                    .font(.compound.bodyMD)
+                    .foregroundColor(.compound.textSecondary)
+                    .lineLimit(1)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
         }
     }
     
@@ -119,11 +122,14 @@ private struct RoomThreadListCell: View {
                     .accessibilityHidden(true)
                 
                 if let message = latestMessageDetails.message {
-                    Text(message)
-                        .font(.compound.bodySM)
-                        .foregroundColor(.compound.textSecondary)
-                        .lineLimit(1)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    FreewayTranslatedText(latestMessageDetails.translatableText ?? "",
+                                          isIncoming: latestMessageDetails.translatableText != nil) { replacement in
+                        Text(replacement.map(AttributedString.init) ?? message)
+                            .font(.compound.bodySM)
+                            .foregroundColor(.compound.textSecondary)
+                            .lineLimit(1)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
                 }
             }
         }

@@ -487,11 +487,13 @@ private struct SearchScreenMessageCell: View {
                     if let mediaPreview = message.mediaPreview {
                         SearchScreenMediaPreviewView(preview: mediaPreview, mediaProvider: context.mediaProvider)
                     } else if let preview = message.preview {
-                        Text(preview)
-                            .font(.compound.bodyMD)
-                            .foregroundStyle(.compound.textSecondary)
-                            .lineLimit(2)
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                        FreewayTranslatedText(message.translatableText ?? "", isIncoming: message.translatableText != nil) { replacement in
+                            Text(replacement.map { message.senderName + ": " + $0 } ?? preview)
+                                .font(.compound.bodyMD)
+                                .foregroundStyle(.compound.textSecondary)
+                                .lineLimit(2)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
                     }
                 }
             }

@@ -14,6 +14,8 @@ struct PinnedItemsBannerView: View {
     
     let onMainButtonTap: () -> Void
     let onViewAllButtonTap: () -> Void
+    /// The selected message's text when it's someone else's text message, shown in the reader's language.
+    var translatableText: String?
     
     var body: some View {
         HStack(spacing: 0) {
@@ -72,10 +74,12 @@ struct PinnedItemsBannerView: View {
                     .foregroundColor(.compound.textActionAccent)
                     .lineLimit(1)
             }
-            Text(state.displayedMessage)
-                .font(.compound.bodyMD)
-                .foregroundColor(.compound.textPrimary)
-                .lineLimit(1)
+            FreewayTranslatedText(translatableText ?? "", isIncoming: translatableText != nil) { replacement in
+                Text(replacement.map(AttributedString.init) ?? state.displayedMessage)
+                    .font(.compound.bodyMD)
+                    .foregroundColor(.compound.textPrimary)
+                    .lineLimit(1)
+            }
         }
     }
 }

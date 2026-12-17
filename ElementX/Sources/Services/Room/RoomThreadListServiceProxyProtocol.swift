@@ -22,6 +22,8 @@ struct RoomThreadListItem: Identifiable {
         let sender: TimelineItemSender
         let timestamp: Date
         let message: AttributedString?
+        /// The text of someone else's text message, which Freeway shows in the reader's language.
+        var translatableText: String?
     }
     
     let id: String

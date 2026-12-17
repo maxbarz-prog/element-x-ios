@@ -49,6 +49,13 @@ struct RoomScreenViewState: BindableState {
     var shouldShowPinnedEventsBanner: Bool {
         !pinnedEventsBannerState.isEmpty && lastScrollDirection != .top
     }
+    /// The text of the pinned messages that someone else wrote as text, by event ID, so the banner can show them in the reader's language.
+    var pinnedEventTexts = [String: String]()
+    
+    /// The text of the pinned message the banner shows, when it's someone else's text message.
+    var selectedPinnedEventText: String? {
+        pinnedEventsBannerState.selectedPinnedEventID.flatMap { pinnedEventTexts[$0] }
+    }
     
     var isSharingLiveLocation = false
     

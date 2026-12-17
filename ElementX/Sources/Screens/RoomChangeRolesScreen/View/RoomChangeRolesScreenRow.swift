@@ -18,9 +18,10 @@ struct RoomChangeRolesScreenRow: View {
     let action: () -> Void
     
     var body: some View {
-        ListRow(label: .avatar(title: member.name ?? member.id,
+        // Freeway never shows the long user ID.
+        ListRow(label: .avatar(title: member.name ?? member.id.userIDLocalpart,
                                status: member.isInvited ? L10n.screenRoomMemberListPendingStatus : nil,
-                               description: member.name == nil ? nil : member.id,
+                               description: nil,
                                icon: avatar),
                 kind: .multiSelection(isSelected: isSelected, action: action))
     }

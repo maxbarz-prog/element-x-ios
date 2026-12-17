@@ -13,6 +13,8 @@ extension AccountPicker {
     struct CurrentAccountRow: View {
         let profile: UserProfile
         let mediaProvider: MediaProviderProtocol?
+        /// Shown under the name, e.g. the Freeway username. Never the long user ID.
+        var subtitle: String?
         /// Makes the row a button with a navigation chevron when given.
         var action: (() -> Void)?
         
@@ -47,6 +49,12 @@ extension AccountPicker {
                     Text(profile.displayName ?? profile.id.userIDLocalpart)
                         .font(.compound.headingMD)
                         .foregroundStyle(.compound.textPrimary)
+                    
+                    if let subtitle {
+                        Text(subtitle)
+                            .font(.compound.bodyMD)
+                            .foregroundStyle(.compound.textSecondary)
+                    }
                 }
                 
                 Spacer()

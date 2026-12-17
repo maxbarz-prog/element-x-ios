@@ -77,10 +77,12 @@ struct TimelineItemMenu: View {
                         .foregroundColor(.compound.textPrimary)
                         .textSelection(.enabled)
                     
-                    Text(item.timelineMenuDescription)
-                        .font(.compound.bodyMD)
-                        .foregroundColor(.compound.textSecondary)
-                        .lineLimit(1)
+                    FreewayTranslatedText(item.body, isIncoming: item is TextRoomTimelineItem && !item.isOutgoing) { replacement in
+                        Text(replacement?.trimmingCharacters(in: .whitespacesAndNewlines) ?? item.timelineMenuDescription)
+                            .font(.compound.bodyMD)
+                            .foregroundColor(.compound.textSecondary)
+                            .lineLimit(1)
+                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 

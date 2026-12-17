@@ -71,6 +71,8 @@ nonisolated class NotificationHandler {
                                                      notificationItem: notificationItemProxy,
                                                      mediaProvider: userSession.mediaProvider)
             
+            await translateMessageBody(of: notificationItemProxy)
+            
             deliverNotification()
         }
     }
@@ -83,6 +85,23 @@ nonisolated class NotificationHandler {
     }
     
     // MARK: - Private
+    
+    /// Shows someone else's text message in the reader's language, when the translation service answers in time.
+    private func translateMessageBody(of notificationItem: NotificationItemProxyProtocol) async {
+        guard notificationItem.senderID != notificationItem.receiverID,
+              case let .timeline(event) = notificationItem.event,
+              let content = try? event.content(),
+              case .messageLike(let messageContent) = content,
+              case .roomMessage(let messageType, _) = messageContent,
+              case .text = messageType,
+              let accessToken = userSession.accessToken else {
+            return
+        }
+        
+        if let translation = await FreewayNotificationTranslator.translate(notificationContent.body, accessToken: accessToken) {
+            notificationContent.body = translation
+        }
+    }
     
     private func deliverNotification() {
         notificationContent.badge = NSNumber(value: incrementBadgeCount())

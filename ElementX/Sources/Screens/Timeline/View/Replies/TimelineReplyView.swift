@@ -116,7 +116,8 @@ struct TimelineReplyView: View {
                     case .text(let content):
                         ReplyView(sender: sender,
                                   plainBody: content.body,
-                                  formattedBody: content.formattedBody)
+                                  formattedBody: content.formattedBody,
+                                  translatesBody: true)
                     case .video(let content):
                         ReplyView(sender: sender,
                                   plainBody: content.caption ?? content.filename,
@@ -226,6 +227,8 @@ struct TimelineReplyView: View {
         let formattedBody: AttributedString?
         
         var icon: Icon?
+        /// Whether the quoted message is text that is shown in the reader's language when someone else wrote it.
+        var translatesBody = false
         
         var body: some View {
             HStack(spacing: 8) {
@@ -240,13 +243,15 @@ struct TimelineReplyView: View {
                     Text(sender.disambiguatedDisplayName ?? sender.id.userIDLocalpart)
                         .font(.compound.bodySMSemibold)
                         .foregroundColor(.compound.textPrimary)
-                        .accessibilityLabel(L10n.commonInReplyTo(sender.disambiguatedDisplayName ?? sender.id))
+                        .accessibilityLabel(L10n.commonInReplyTo(sender.disambiguatedDisplayName ?? sender.id.userIDLocalpart))
                     
-                    Text(context.viewState.buildMessagePreview(formattedBody: formattedBody, plainBody: plainBody))
-                        .font(.compound.bodyMD)
-                        .foregroundColor(.compound.textSecondary)
-                        .tint(.compound.textLinkExternal)
-                        .lineLimit(2)
+                    FreewayTranslatedText(plainBody, isIncoming: translatesBody && sender.id != context.viewState.ownUserID) { replacement in
+                        Text(replacement ?? context.viewState.buildMessagePreview(formattedBody: formattedBody, plainBody: plainBody))
+                            .font(.compound.bodyMD)
+                            .foregroundColor(.compound.textSecondary)
+                            .tint(.compound.textLinkExternal)
+                            .lineLimit(2)
+                    }
                 }
                 .padding(.leading, icon == nil ? 8 : 0)
                 .padding(.trailing, 8)

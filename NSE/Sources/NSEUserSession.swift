@@ -53,6 +53,11 @@ final nonisolated class NSEUserSession: NSEUserSessionProtocol {
         userSettings.app.threadsEnabled
     }
     
+    /// The session's current access token, which Freeway's translation service checks against the chat server.
+    var accessToken: String? {
+        (try? baseClient.session())?.accessToken
+    }
+    
     init(credentials: KeychainCredentials,
          roomID: String,
          clientSessionDelegate: ClientSessionDelegate,

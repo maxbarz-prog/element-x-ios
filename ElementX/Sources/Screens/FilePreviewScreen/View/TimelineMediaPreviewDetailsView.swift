@@ -55,17 +55,10 @@ struct TimelineMediaPreviewDetailsView: View {
                                         mediaProvider: context.mediaProvider)
                         .accessibilityHidden(true)
                     
-                    VStack(alignment: .leading, spacing: 2) {
-                        if let displayName = item.sender.displayName {
-                            Text(displayName)
-                                .font(.compound.bodyLGSemibold)
-                                .foregroundStyle(.compound.decorativeColor(for: item.sender.id).text)
-                        }
-                        
-                        Text(item.sender.id)
-                            .font(.compound.bodyMD)
-                            .foregroundStyle(.compound.textSecondary)
-                    }
+                    // Freeway never shows the long user ID: the name, or else the ID's name part.
+                    Text(item.sender.displayName ?? item.sender.id.userIDLocalpart)
+                        .font(.compound.bodyLGSemibold)
+                        .foregroundStyle(.compound.decorativeColor(for: item.sender.id).text)
                 }
             }
             

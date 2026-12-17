@@ -107,11 +107,7 @@ struct RoomDetailsScreenViewState: BindableState {
         if dmRecipientInfo == nil, canInviteUsers {
             shortcuts.append(.invite)
         }
-        if let permalink = dmRecipientInfo?.member.permalink {
-            shortcuts.append(.share(link: permalink))
-        } else if let permalink {
-            shortcuts.append(.share(link: permalink))
-        }
+        // No Share shortcut: its matrix.to link would hand out the long user or room ID.
         return shortcuts
     }
     

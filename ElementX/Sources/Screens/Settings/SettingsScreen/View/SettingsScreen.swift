@@ -55,7 +55,9 @@ struct SettingsScreen: View {
     
     private var userSection: some View {
         Section {
-            AccountPicker.CurrentAccountRow(profile: context.viewState.userProfile, mediaProvider: context.mediaProvider) {
+            AccountPicker.CurrentAccountRow(profile: context.viewState.userProfile,
+                                            mediaProvider: context.mediaProvider,
+                                            subtitle: FreewayUsernames.shared.myUsername.map { "@" + $0 }) {
                 context.send(viewAction: .userDetails)
             }
             

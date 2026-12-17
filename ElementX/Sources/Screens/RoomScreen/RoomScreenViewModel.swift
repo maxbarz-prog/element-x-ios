@@ -316,6 +316,7 @@ class RoomScreenViewModel: RoomScreenViewModelType, RoomScreenViewModelProtocol 
     
     private func buildPinnedEventContents(timelineItems: [TimelineItemProxy]) {
         var pinnedEventContents = OrderedDictionary<String, AttributedString>()
+        var pinnedEventTexts = [String: String]()
         
         for item in timelineItems {
             // Only remote events are pinned
@@ -323,9 +324,17 @@ class RoomScreenViewModel: RoomScreenViewModelType, RoomScreenViewModelProtocol 
                let eventID = event.id.eventID {
                 pinnedEventContents.updateValue(pinnedEventStringBuilder.buildAttributedString(for: event) ?? AttributedString(L10n.commonUnsupportedEvent),
                                                 forKey: eventID)
+                
+                if !event.isOwn,
+                   case .msgLike(let messageLikeContent) = event.content,
+                   case .message(let messageContent) = messageLikeContent.kind,
+                   case .text(let textContent) = messageContent.msgType {
+                    pinnedEventTexts[eventID] = textContent.body
+                }
             }
         }
         
+        state.pinnedEventTexts = pinnedEventTexts
         state.pinnedEventsBannerState.setPinnedEventContents(pinnedEventContents)
         
         // If it's the first time we are setting the pinned events, we should select the initial event if available.

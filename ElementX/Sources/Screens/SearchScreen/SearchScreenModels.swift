@@ -120,15 +120,23 @@ struct SearchScreenMessage: Identifiable, Equatable {
     let senderName: String
     let content: TimelineEventContent
     let timestamp: Date
+    let isOutgoing: Bool
     
     init(_ result: SearchServiceResult, roomSummary: RoomSummary?, isOutgoing: Bool) {
         id = result.eventID
         roomID = result.roomID
         roomName = roomSummary?.name ?? result.roomID
         roomAvatar = roomSummary?.avatar ?? .room(id: result.roomID, name: roomSummary?.name, avatarURL: nil)
-        senderName = isOutgoing ? L10n.commonYou : result.sender.disambiguatedDisplayName ?? result.sender.id
+        senderName = isOutgoing ? L10n.commonYou : result.sender.disambiguatedDisplayName ?? result.sender.id.userIDLocalpart
         content = result.content
         timestamp = result.timestamp
+        self.isOutgoing = isOutgoing
+    }
+    
+    /// The text of someone else's text message, which Freeway shows in the reader's language.
+    var translatableText: String? {
+        guard !isOutgoing, case .message(.text(let textContent)) = content else { return nil }
+        return textContent.body
     }
     
     var preview: String? {

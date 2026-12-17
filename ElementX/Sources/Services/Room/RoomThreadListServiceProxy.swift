@@ -96,7 +96,18 @@ class RoomThreadListProxy: RoomThreadListServiceProxyProtocol {
             nil
         }
         
-        return .init(sender: sender, timestamp: timestamp, message: message)
+        return .init(sender: sender, timestamp: timestamp, message: message, translatableText: translatableText(of: threadListItemEvent))
+    }
+    
+    private func translatableText(of threadListItemEvent: ThreadListItemEvent) -> String? {
+        guard !threadListItemEvent.isOwn,
+              let content = threadListItemEvent.content,
+              case .msgLike(let messageLikeContent) = content,
+              case .message(let messageContent) = messageLikeContent.kind,
+              case .text(let textContent) = messageContent.msgType else {
+            return nil
+        }
+        return textContent.body
     }
 }
 

@@ -246,6 +246,8 @@ final class FreewayTranslator {
     /// Tells the service which language this user reads in, so messages sent to them are translated before they open the chat.
     func registerReadingLanguage() {
         let stored = UserDefaults.standard.string(forKey: FreewayTranslationSettings.languageKey) ?? FreewayTranslationSettings.automaticLanguage
+        // The notification extension can't read the app's own defaults, so it gets a copy in the app group's.
+        UserDefaults(suiteName: InfoPlistReader.main.appGroupIdentifier)?.set(stored, forKey: FreewayTranslationSettings.languageKey)
         let language = FreewayTranslationSettings.targetLanguage(stored: stored)
         Task { await send(LanguageBody(language: language), to: "language", method: "PUT") }
     }
