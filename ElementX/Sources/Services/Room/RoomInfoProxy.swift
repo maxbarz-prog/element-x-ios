@@ -11,8 +11,6 @@ import MatrixRustSDK
 
 nonisolated struct RoomInfoProxy: RoomInfoProxyProtocol {
     let roomInfo: RoomInfo
-    /// The chat's name from its stored members, shown while the chat engine can only call it "2 people".
-    var nameFromMembers: String?
     
     var id: String {
         roomInfo.id
@@ -25,14 +23,7 @@ nonisolated struct RoomInfoProxy: RoomInfoProxyProtocol {
     }
     
     var displayName: String? {
-        if let nameFromMembers,
-           FreewayRoomNameFromMembers.hasFallbackName(displayName: roomInfo.displayName,
-                                                      rawName: roomInfo.rawName,
-                                                      heroCount: roomInfo.heroes.count,
-                                                      activeMembersCount: Int(roomInfo.activeMembersCount)) {
-            return nameFromMembers
-        }
-        return roomInfo.displayName?.freewayRoomName
+        roomInfo.displayName?.freewayRoomName
     }
     
     // periphery:ignore - might be useful to have

@@ -29,8 +29,6 @@ class RoomSummaryProvider: RoomSummaryProviderProtocol {
     private var roomList: RoomListProtocol?
     
     private var cancellables = Set<AnyCancellable>()
-    /// Chats whose members were loaded to replace the chat engine's "2 people" name, so each is loaded only once.
-    private var roomIDsWithLoadedMembers = Set<String>()
     private var listUpdatesSubscriptionResult: RoomListEntriesWithDynamicAdaptersResult?
     private var currentFilter: RoomSummaryProviderFilter?
     private var stateUpdatesTaskHandle: TaskHandle?
@@ -41,7 +39,7 @@ class RoomSummaryProvider: RoomSummaryProviderProtocol {
     /// Bridge from the SDK's synchronous callback into Swift Concurrency. Yielding is safe from any
     /// thread; a single long-lived `for await` consumer (set up in `init`) applies the diffs on the
     /// main actor in FIFO order, guaranteeing one in-flight update at a time.
-    private let diffsContinuation: AsyncStream<ListUpdate>.Continuation
+    private let diffsContinuation: AsyncStream<[RoomListEntriesUpdate]>.Continuation
     
     /// Same bridging pattern as `diffsContinuation`, for the room list loading state.
     private let loadingStateContinuation: AsyncStream<RoomListLoadingState>.Continuation
@@ -86,20 +84,15 @@ class RoomSummaryProvider: RoomSummaryProviderProtocol {
                                      .all(filters: [.space, .invite])]),
                       .deduplicateVersions] + (includesOnlyJoinedRooms ? [.joined] : [])
         
-        let (diffsStream, diffsContinuation) = AsyncStream<ListUpdate>.makeStream()
+        let (diffsStream, diffsContinuation) = AsyncStream<[RoomListEntriesUpdate]>.makeStream()
         self.diffsContinuation = diffsContinuation
         
         let (loadingStateStream, loadingStateContinuation) = AsyncStream<RoomListLoadingState>.makeStream()
         self.loadingStateContinuation = loadingStateContinuation
         
         Task { [weak self] in
-            for await update in diffsStream {
-                switch update {
-                case .diffs(let diffs):
-                    await self?.updateRoomsWithDiffs(diffs)
-                case .rebuild(let roomIDs):
-                    await self?.rebuildRoomSummaries(withIDs: roomIDs)
-                }
+            for await diffs in diffsStream {
+                await self?.updateRoomsWithDiffs(diffs)
             }
         }
         
@@ -130,7 +123,7 @@ class RoomSummaryProvider: RoomSummaryProviderProtocol {
         do {
             listUpdatesSubscriptionResult = roomList.entriesWithDynamicAdapters(pageSize: UInt32(roomListPageSize),
                                                                                 listener: SDKListener { [diffsContinuation] updates in
-                                                                                    diffsContinuation.yield(.diffs(updates))
+                                                                                    diffsContinuation.yield(updates)
                                                                                 })
             
             // Forces the listener above to be called with the current state
@@ -222,8 +215,6 @@ class RoomSummaryProvider: RoomSummaryProviderProtocol {
                 
                 MXLog.info("\(self.name): Updating visible range: \(range)")
                 
-                loadMembersOfRoomsWithFallbackNames()
-                
                 if range.lowerBound == 0, range.upperBound < rooms.count {
                     roomCountOnLastPageAddRequest = -1
                     listUpdatesSubscriptionResult?.controller().resetToOnePage()
@@ -274,62 +265,6 @@ class RoomSummaryProvider: RoomSummaryProviderProtocol {
         // CollectionDifference can be expensive, so compute off the main actor and only
         // hop back to publish the result.
         rooms = await Self.updatedRooms(from: diffs, on: rooms, eventStringBuilder: eventStringBuilder, name: name)
-        loadMembersOfRoomsWithFallbackNames()
-    }
-    
-    /// Loads, once each, the members of the visible chats the chat engine could only call "2 people", then rebuilds
-    /// their summaries so that they're named after their members. See ``FreewayRoomNameFromMembers``.
-    private func loadMembersOfRoomsWithFallbackNames() {
-        let visibleRange = visibleItemRangePublisher.value
-        let lowerBound = min(visibleRange.lowerBound, rooms.count)
-        let upperBound = min(lowerBound + FreewayRoomNameFromMembers.maximumRoomsToLoad, rooms.count)
-        let roomsToLoad = rooms[lowerBound..<upperBound].filter { summary in
-            !roomIDsWithLoadedMembers.contains(summary.id)
-                && FreewayRoomNameFromMembers.hasFallbackName(displayName: summary.name,
-                                                              rawName: nil,
-                                                              heroCount: summary.heroes.count,
-                                                              activeMembersCount: Int(summary.activeMembersCount))
-        }
-        guard !roomsToLoad.isEmpty else { return }
-        
-        roomIDsWithLoadedMembers.formUnion(roomsToLoad.map(\.id))
-        MXLog.info("\(name): Loading the members of \(roomsToLoad.count) chats without a name")
-        
-        let sdkRooms = roomsToLoad.map(\.room)
-        Task { [diffsContinuation] in
-            let loadedRoomIDs = await RoomSummaryProvider.loadMembers(of: sdkRooms)
-            if !loadedRoomIDs.isEmpty {
-                diffsContinuation.yield(.rebuild(roomIDs: loadedRoomIDs))
-            }
-        }
-    }
-    
-    @concurrent
-    private static func loadMembers(of rooms: [Room]) async -> Set<String> {
-        var loadedRoomIDs = Set<String>()
-        // One at a time, to go easy on the server.
-        for room in rooms {
-            do {
-                _ = try await room.members()
-                loadedRoomIDs.insert(room.id())
-            } catch {
-                MXLog.error("Failed loading the members of \(room.id()) with error: \(error)")
-            }
-        }
-        return loadedRoomIDs
-    }
-    
-    private func rebuildRoomSummaries(withIDs roomIDs: Set<String>) async {
-        rooms = await Self.rebuiltRoomSummaries(from: rooms, withIDs: roomIDs, eventStringBuilder: eventStringBuilder)
-    }
-    
-    @concurrent
-    private static func rebuiltRoomSummaries(from rooms: [RoomSummary], withIDs roomIDs: Set<String>, eventStringBuilder: RoomEventStringBuilder) async -> [RoomSummary] {
-        var rebuiltRooms = rooms
-        for (index, summary) in rooms.enumerated() where roomIDs.contains(summary.id) {
-            rebuiltRooms[index] = await buildRoomSummary(from: summary.room, eventStringBuilder: eventStringBuilder)
-        }
-        return rebuiltRooms
     }
     
     @concurrent
@@ -444,28 +379,15 @@ class RoomSummaryProvider: RoomSummaryProviderProtocol {
             nil
         }
         
-        var name = roomInfo.displayName?.freewayRoomName ?? roomInfo.id
-        var heroes: [UserProfile] = roomInfo.heroes.map(UserProfile.init)
-        if FreewayRoomNameFromMembers.hasFallbackName(displayName: roomInfo.displayName,
-                                                      rawName: roomInfo.rawName,
-                                                      heroCount: heroes.count,
-                                                      activeMembersCount: Int(roomInfo.activeMembersCount)) {
-            let storedHeroes = await FreewayRoomNameFromMembers.storedHeroes(of: room)
-            if let nameFromMembers = FreewayRoomNameFromMembers.name(for: storedHeroes) {
-                name = nameFromMembers
-                heroes = storedHeroes
-            }
-        }
-        
         return RoomSummary(room: room,
                            id: roomInfo.id,
                            joinRequestType: joinRequestType,
                            isJoined: roomInfo.membership == .joined,
-                           name: name,
+                           name: roomInfo.displayName?.freewayRoomName ?? roomInfo.id,
                            isDirect: roomInfo.isDirect,
                            isSpace: roomInfo.isSpace,
                            avatarURL: roomInfo.avatarUrl.flatMap(URL.init(string:)),
-                           heroes: heroes,
+                           heroes: roomInfo.heroes.map(UserProfile.init),
                            activeMembersCount: UInt(roomInfo.activeMembersCount),
                            lastMessage: attributedLastMessage,
                            lastMessageDate: lastMessageDate,
@@ -573,15 +495,6 @@ class RoomSummaryProvider: RoomSummaryProviderProtocol {
             await rebuiltRooms.append(buildRoomSummary(from: room.room, eventStringBuilder: eventStringBuilder))
         }
         return rebuiltRooms
-    }
-}
-
-private extension RoomSummaryProvider {
-    /// An update for the summaries, applied one at a time in order.
-    nonisolated enum ListUpdate {
-        case diffs([RoomListEntriesUpdate])
-        /// Rebuild these chats' summaries, e.g. once their members are loaded.
-        case rebuild(roomIDs: Set<String>)
     }
 }
 

@@ -55,7 +55,6 @@ class JoinedRoomProxy: JoinedRoomProxyProtocol {
     }
     
     private var publishedMembers = [RoomMember]()
-    private var nameFromMembers: String?
     private let membersSubject = CurrentValueSubject<[RoomMemberProxyProtocol], Never>([])
     var membersPublisher: CurrentValuePublisher<[RoomMemberProxyProtocol], Never> {
         membersSubject.asCurrentValuePublisher()
@@ -150,7 +149,7 @@ class JoinedRoomProxy: JoinedRoomProxyProtocol {
         
         roomInfoObservationToken = room.subscribeToRoomInfoUpdates(listener: SDKListener.onMainActor { [weak self] roomInfo in
             MXLog.info("Received room info update")
-            self?.infoSubject.send(RoomInfoProxy(roomInfo: roomInfo, nameFromMembers: self?.nameFromMembers))
+            self?.infoSubject.send(RoomInfoProxy(roomInfo: roomInfo))
         })
     }
     
@@ -793,26 +792,6 @@ class JoinedRoomProxy: JoinedRoomProxyProtocol {
     private func publishMembers(_ members: [RoomMember]) {
         publishedMembers = members
         membersSubject.value = members.map(RoomMemberProxy.init)
-        updateNameFromMembers()
-    }
-    
-    /// Names the chat after its members while the chat engine can only call it "2 people". See ``FreewayRoomNameFromMembers``.
-    private func updateNameFromMembers() {
-        guard var info = infoSubject.value as? RoomInfoProxy,
-              FreewayRoomNameFromMembers.hasFallbackName(displayName: info.roomInfo.displayName,
-                                                         rawName: info.roomInfo.rawName,
-                                                         heroCount: info.roomInfo.heroes.count,
-                                                         activeMembersCount: Int(info.roomInfo.activeMembersCount)) else {
-            return
-        }
-        
-        let heroes = FreewayRoomNameFromMembers.heroes(from: publishedMembers, ownUserID: ownUserID)
-        let name = FreewayRoomNameFromMembers.name(for: heroes)
-        guard name != nameFromMembers else { return }
-        
-        nameFromMembers = name
-        info.nameFromMembers = name
-        infoSubject.send(info)
     }
     
     private func subscribeToTypingNotifications() {
