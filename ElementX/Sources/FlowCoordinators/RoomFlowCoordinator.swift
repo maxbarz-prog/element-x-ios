@@ -496,7 +496,7 @@ class RoomFlowCoordinator: FlowCoordinatorProtocol {
                 }
                 presentManageAuthorizedSpacesScreen(selection: selection)
                 
-            case (.roomDetails, .presentReportRoomScreen, .reportRoom):
+            case (.roomDetails, .presentReportRoomScreen, .reportRoom), (.room, .presentReportRoomScreen, .reportRoom):
                 presentReportRoom()
                 
             // Join room
@@ -695,6 +695,10 @@ class RoomFlowCoordinator: FlowCoordinatorProtocol {
                 guard let self else { return }
                 
                 switch action {
+                case .presentReportRoom:
+                    stateMachine.tryEvent(.presentReportRoomScreen)
+                case .leftRoom:
+                    stateMachine.tryEvent(.dismissFlow)
                 case .presentRoomDetails:
                     stateMachine.tryEvent(.presentRoomDetails)
                 case .presentReportContent(let itemID, let senderID):

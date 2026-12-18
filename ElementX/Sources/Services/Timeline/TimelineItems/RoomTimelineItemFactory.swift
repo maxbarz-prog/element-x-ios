@@ -65,16 +65,9 @@ nonisolated struct RoomTimelineItemFactory: RoomTimelineItemFactoryProtocol {
             return buildStateMembershipChangeTimelineItem(for: eventItemProxy, memberUserID: userID, memberDisplayName: displayName, membershipChange: change, reason: reason, isOutgoing: isOutgoing)
         case .profileChange:
             return nil
-        case .callInvite:
-            return buildCallInviteTimelineItem(for: eventItemProxy)
-        case .rtcNotification(let callIntent, let declinedBy, let activeMembers, let callStartMillis, let isJoined):
-            return buildCallNotificationTimelineItem(for: eventItemProxy,
-                                                     isDM: isDM,
-                                                     callIntent: callIntent,
-                                                     declinedBy: declinedBy,
-                                                     activeMembers: activeMembers,
-                                                     callStartTimestampMillis: callStartMillis,
-                                                     isJoined: isJoined)
+        // Freeway has no calls: calls started from other apps leave nothing in the chat, so there's no Join button.
+        case .callInvite, .rtcNotification:
+            return nil
         }
     }
     

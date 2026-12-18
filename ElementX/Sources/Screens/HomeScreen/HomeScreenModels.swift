@@ -284,11 +284,8 @@ extension HomeScreenRoom {
         let isMuteShown = summary.isMuted
         let isHighlighted = summary.isMarkedUnread || (!summary.isMuted && (summary.hasUnreadNotifications || summary.hasUnreadMentions)) || isUnseenInvite
         
-        let callBadge = if summary.hasOngoingCall {
-            summary.activeCallIntent == .audio ? CallBadgeType.voice : CallBadgeType.video
-        } else {
-            CallBadgeType.none
-        }
+        // Freeway has no calls, so a call started from another app isn't shown in the chat list.
+        let callBadge = CallBadgeType.none
         
         let type: HomeScreenRoom.RoomType = switch summary.joinRequestType {
         case .invite(let inviter): .invite(inviterDetails: inviter.map(RoomInviterDetails.init))

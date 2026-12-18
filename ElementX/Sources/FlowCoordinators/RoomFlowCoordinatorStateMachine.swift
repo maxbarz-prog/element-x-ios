@@ -353,7 +353,7 @@ extension RoomFlowCoordinator {
             case (.manageAuthorizedSpacesScreen(let previousState), .dismissedManageAuthorizedSpacesScreen):
                 return previousState
                 
-            case (.roomDetails, .presentReportRoomScreen):
+            case (.roomDetails, .presentReportRoomScreen), (.room, .presentReportRoomScreen):
                 return .reportRoom(previousState: fromState)
             case (.reportRoom(let previousState), .dismissReportRoomScreen):
                 return previousState

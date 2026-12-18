@@ -165,16 +165,9 @@ nonisolated class NotificationHandler {
                 }
                 
                 return .processedShouldDiscard
-            case .rtcNotification(let notificationType, let expirationTimestamp, let callIntent):
-                return await handleCallNotification(notificationType: notificationType,
-                                                    rtcNotifyEventID: event.eventId(),
-                                                    timestamp: event.timestamp(),
-                                                    expirationTimestamp: expirationTimestamp,
-                                                    roomID: itemProxy.roomID,
-                                                    roomDisplayName: itemProxy.roomDisplayName,
-                                                    receiverID: itemProxy.receiverID,
-                                                    callIntent: callIntent)
-            case .callAnswer,
+            // Freeway has no calls: a call started from another app neither rings (CallKit) nor shows a notification.
+            case .rtcNotification,
+                 .callAnswer,
                  .callInvite,
                  .callHangup,
                  .callCandidates,
