@@ -35,3 +35,10 @@
 "freeway_contact_link_copy" = "Копіювати посилання";
 "freeway_contact_link_copied" = "Скопійовано";
 "freeway_contact_link_paste" = "Вставити посилання";
+"freeway_dictation_tidying" = "Упорядковую…";
+"freeway_a11y_dictate_message" = "Надиктувати повідомлення";
+"freeway_a11y_stop_dictation" = "Зупинити диктування";
+"freeway_location_title" = "Місцезнаходження";
+"freeway_location_share_title" = "Поділитися поточним місцезнаходженням?";
+"freeway_location_finding" = "Визначаємо ваше місцезнаходження…";
+"freeway_location_accuracy" = "Точність близько %1$@";

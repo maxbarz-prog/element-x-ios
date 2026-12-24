@@ -201,4 +201,39 @@ nonisolated enum FreewayL10n {
     static var onboardingPhoneUnavailable: String {
         L10n.tr("Freeway", "freeway_onboarding_phone_unavailable")
     }
+    
+    /// Tidying…
+    static var dictationTidying: String {
+        L10n.tr("Freeway", "freeway_dictation_tidying")
+    }
+    
+    /// Dictate message
+    static var a11yDictateMessage: String {
+        L10n.tr("Freeway", "freeway_a11y_dictate_message")
+    }
+    
+    /// Stop dictation
+    static var a11yStopDictation: String {
+        L10n.tr("Freeway", "freeway_a11y_stop_dictation")
+    }
+
+    /// Location
+    static var locationTitle: String {
+        L10n.tr("Freeway", "freeway_location_title")
+    }
+
+    /// Share your current location?
+    static var locationShareTitle: String {
+        L10n.tr("Freeway", "freeway_location_share_title")
+    }
+
+    /// Finding your location…
+    static var locationFinding: String {
+        L10n.tr("Freeway", "freeway_location_finding")
+    }
+
+    /// Accurate to about %1$@
+    static func locationAccuracy(_ distance: String) -> String {
+        L10n.tr("Freeway", "freeway_location_accuracy", distance)
+    }
 }

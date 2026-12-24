@@ -37,3 +37,10 @@
 "freeway_delete_account_confirm_title" = "Delete your Freeway account?";
 "freeway_delete_account_confirm_message" = "This can't be undone. Your account and your messages will be deleted, and you'll be signed out.";
 "freeway_deleted_account" = "Deleted account";
+"freeway_dictation_tidying" = "Tidying…";
+"freeway_a11y_dictate_message" = "Dictate message";
+"freeway_a11y_stop_dictation" = "Stop dictation";
+"freeway_location_title" = "Location";
+"freeway_location_share_title" = "Share your current location?";
+"freeway_location_finding" = "Finding your location…";
+"freeway_location_accuracy" = "Accurate to about %1$@";

@@ -35,3 +35,10 @@
 "freeway_contact_link_copy" = "لنک کاپی کریں";
 "freeway_contact_link_copied" = "کاپی ہو گیا";
 "freeway_contact_link_paste" = "لنک پیسٹ کریں";
+"freeway_dictation_tidying" = "درست کیا جا رہا ہے…";
+"freeway_a11y_dictate_message" = "پیغام لکھوائیں";
+"freeway_a11y_stop_dictation" = "املا روکیں";
+"freeway_location_title" = "مقام";
+"freeway_location_share_title" = "اپنا موجودہ مقام شیئر کریں؟";
+"freeway_location_finding" = "آپ کا مقام تلاش کیا جا رہا ہے…";
+"freeway_location_accuracy" = "تقریباً %1$@ تک درست";

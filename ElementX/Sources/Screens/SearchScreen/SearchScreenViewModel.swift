@@ -14,16 +14,18 @@ typealias SearchScreenViewModelType = StateStoreViewModelV2<SearchScreenViewStat
 class SearchScreenViewModel: SearchScreenViewModelType, SearchScreenViewModelProtocol {
     /// The number of entries kept in the search history.
     private static let maximumBreadcrumbCount = 25
+    /// The shortest query worth asking the user directory about.
+    private static let minimumPeopleQueryLength = 2
     
     private let roomSummaryProvider: RoomSummaryProviderProtocol
     private let clientProxy: ClientProxyProtocol
     private let searchService: SearchServiceProxyProtocol
+    private let userDiscoveryService: UserDiscoveryServiceProtocol
     private let userIndicatorController: UserIndicatorControllerProtocol
     private let userSettings: UserSettings
     private var searchQueryObservationTask: Task<Void, Never>?
-    private var searchModeObservationTask: Task<Void, Never>?
-    private var loadingObservationTask: Task<Void, Never>?
     private var setQueryTask: Task<Void, Never>?
+    private var searchPeopleTask: Task<Void, Never>?
     
     private let actionsSubject: PassthroughSubject<SearchScreenViewModelAction, Never> = .init()
     var actionsPublisher: AnyPublisher<SearchScreenViewModelAction, Never> {
@@ -32,16 +34,17 @@ class SearchScreenViewModel: SearchScreenViewModelType, SearchScreenViewModelPro
     
     init(roomSummaryProvider: RoomSummaryProviderProtocol,
          userSession: UserSessionProtocol,
+         userDiscoveryService: UserDiscoveryServiceProtocol,
          userIndicatorController: UserIndicatorControllerProtocol,
-         initialSearchQuery: String = "",
-         initialSearchMode: SearchScreenMode = .rooms) {
+         initialSearchQuery: String = "") {
         self.roomSummaryProvider = roomSummaryProvider
         clientProxy = userSession.clientProxy
         searchService = userSession.clientProxy.searchService
+        self.userDiscoveryService = userDiscoveryService
         self.userIndicatorController = userIndicatorController
         userSettings = userSession.userSettings
         
-        super.init(initialViewState: SearchScreenViewState(bindings: .init(searchQuery: initialSearchQuery, searchMode: initialSearchMode)),
+        super.init(initialViewState: SearchScreenViewState(bindings: .init(searchQuery: initialSearchQuery)),
                    mediaProvider: userSession.mediaProvider)
         
         roomSummaryProvider.roomListPublisher
@@ -87,33 +90,12 @@ class SearchScreenViewModel: SearchScreenViewModelType, SearchScreenViewModelPro
             }
             .store(in: &cancellables)
         
-        // Room search is fast so it reacts to every keystroke; message search debounces inside updateFilter.
+        // Room search is fast so it reacts to every keystroke; people and message searches debounce inside updateFilter,
+        // which flips the loading indicators on straight away so the empty state doesn't flash while they're pending.
         let searchQueryStream = context.observe(\.viewState.bindings.searchQuery).removeDuplicates()
         searchQueryObservationTask = Task { [weak self] in
             for await searchQuery in searchQueryStream {
                 self?.updateFilter(for: searchQuery)
-            }
-        }
-        
-        // Re-run the search when switching tabs so the newly active tab reflects the current query.
-        let searchModeStream = context.observe(\.viewState.bindings.searchMode).removeDuplicates()
-        searchModeObservationTask = Task { [weak self] in
-            for await searchMode in searchModeStream {
-                guard let self else { return }
-                // Opening the messages tab signals the user actually wants history to be searchable.
-                if searchMode == .messages {
-                    clientProxy.startSearchBackfill(strategy: .foreground)
-                }
-                updateFilter(for: state.bindings.searchQuery)
-            }
-        }
-        
-        // Flip the loading indicator on the moment the user starts typing, ahead of the debounced
-        // message query above, so the empty state doesn't flash while the first search is still pending.
-        let loadingQueryStream = context.observe(\.viewState.bindings.searchQuery).removeDuplicates()
-        loadingObservationTask = Task { [weak self] in
-            for await searchQuery in loadingQueryStream {
-                self?.setActiveTabLoading(!searchQuery.isEmpty)
             }
         }
         
@@ -123,9 +105,8 @@ class SearchScreenViewModel: SearchScreenViewModelType, SearchScreenViewModelPro
     
     isolated deinit {
         searchQueryObservationTask?.cancel()
-        searchModeObservationTask?.cancel()
-        loadingObservationTask?.cancel()
         setQueryTask?.cancel()
+        searchPeopleTask?.cancel()
     }
     
     // MARK: - Public
@@ -135,12 +116,16 @@ class SearchScreenViewModel: SearchScreenViewModelType, SearchScreenViewModelPro
         
         switch viewAction {
         case .appeared:
+            // Messages are always searched, so opening search signals the user wants history to be searchable.
+            clientProxy.startSearchBackfill(strategy: .foreground)
             // The provider is shared, so other consumers may have changed its filter while we were off-screen.
             // Re-apply ours on every appearance to keep the displayed results in sync with the query.
-            updateFilter(for: state.bindings.searchQuery, forced: true)
+            updateFilter(for: state.bindings.searchQuery)
         case .submitQuery:
             guard !state.bindings.searchQuery.isEmpty else { return }
             recordBreadcrumb(.query(state.bindings.searchQuery))
+        case .selectUser(let userID):
+            actionsSubject.send(.presentUserProfile(userID: userID))
         case .selectRoom(let roomID):
             recordBreadcrumb(.room(roomID: roomID))
             actionsSubject.send(.presentRoom(roomID: roomID, eventID: nil))
@@ -152,16 +137,11 @@ class SearchScreenViewModel: SearchScreenViewModelType, SearchScreenViewModelPro
         case .clearBreadcrumbs:
             userSettings.account.searchBreadcrumbs = []
         case .reachedTop:
-            if state.bindings.searchMode == .rooms {
-                updateVisibleRange(edge: .top)
-            }
+            updateVisibleRange(edge: .top)
         case .reachedBottom:
-            switch state.bindings.searchMode {
-            case .rooms:
-                updateVisibleRange(edge: .bottom)
-            case .messages:
-                Task { await searchService.paginate() }
-            }
+            updateVisibleRange(edge: .bottom)
+        case .reachedLastMessage:
+            Task { await searchService.paginate() }
         case .cancel:
             actionsSubject.send(.cancel)
         }
@@ -169,37 +149,65 @@ class SearchScreenViewModel: SearchScreenViewModelType, SearchScreenViewModelPro
     
     // MARK: - Private
     
-    private func updateFilter(for searchQuery: String, forced: Bool = false) {
+    private func updateFilter(for searchQuery: String) {
+        // Supersede any in-flight queries so their results can't land after a newer one's.
+        setQueryTask?.cancel()
+        searchPeopleTask?.cancel()
+        
         guard !searchQuery.isEmpty else {
-            // Supersede any in-flight query so its results can't land after a newer one's.
-            setQueryTask?.cancel()
-            state.searchedQueries.removeAll()
             roomSummaryProvider.setFilter(.excludeAll)
             state.messages = []
+            state.people = []
+            setLoading(false)
             return
         }
         
-        // Only search the active tab. Room search is fast while message search is slow, so we
-        // avoid one blocking the other; the other tab is (re)searched when it becomes active.
-        let mode = state.bindings.searchMode
-        // Skip a tab that already ran this query (e.g. switching back and forth) unless forced.
-        guard forced || state.searchedQueries[mode] != searchQuery else { return }
+        // Every section is searched at once. Room search is fast while people and message searches
+        // are slow, so each updates its own section and loading flag without waiting for the others.
+        setLoading(true)
+        roomSummaryProvider.setFilter(.search(query: searchQuery))
+        searchMessages(for: searchQuery)
+        searchPeople(for: searchQuery)
+    }
+    
+    private func searchMessages(for searchQuery: String) {
+        setQueryTask = Task { [weak self] in
+            // Debounce message queries; superseded keystrokes cancel this before it commits.
+            try? await Task.sleep(for: .milliseconds(250))
+            guard let self, !Task.isCancelled else { return }
+            switch await searchService.setQuery(searchQuery) {
+            case .success:
+                guard !Task.isCancelled else { return }
+                state.isLoadingMessages = searchService.paginationStatePublisher.value == .loading
+            case .failure:
+                guard !Task.isCancelled else { return }
+                state.isLoadingMessages = false
+                userIndicatorController.submitIndicator(.init(title: L10n.errorUnknown))
+            }
+        }
+    }
+    
+    private func searchPeople(for searchQuery: String) {
+        guard searchQuery.count >= Self.minimumPeopleQueryLength else {
+            state.people = []
+            state.isLoadingPeople = false
+            return
+        }
         
-        setQueryTask?.cancel()
-        setActiveTabLoading(true)
-        switch mode {
-        case .rooms:
-            state.searchedQueries[mode] = searchQuery
-            roomSummaryProvider.setFilter(.search(query: searchQuery))
-        case .messages:
-            setQueryTask = Task { [weak self] in
-                // Debounce message queries; superseded keystrokes cancel this before it commits.
-                try? await Task.sleep(for: .milliseconds(250))
-                guard let self, !Task.isCancelled else { return }
-                state.searchedQueries[mode] = searchQuery
-                if case .failure = await searchService.setQuery(searchQuery), !Task.isCancelled {
-                    userIndicatorController.submitIndicator(.init(title: L10n.errorUnknown))
-                }
+        searchPeopleTask = Task { [weak self] in
+            // Debounce people queries, the user directory is a server request.
+            try? await Task.sleep(for: .milliseconds(250))
+            guard let self, !Task.isCancelled else { return }
+            let result = await userDiscoveryService.searchProfiles(with: searchQuery)
+            guard !Task.isCancelled else { return }
+            
+            state.isLoadingPeople = false
+            switch result {
+            case .success(let profiles):
+                // Freeway never shows a user ID, so only people with a name are listed.
+                state.people = profiles.filter { !($0.displayName ?? "").isEmpty }
+            case .failure:
+                state.people = []
             }
         }
     }
@@ -234,13 +242,10 @@ class SearchScreenViewModel: SearchScreenViewModelType, SearchScreenViewModelPro
         userSettings.account.searchBreadcrumbs.removeAll { $0 == storedBreadcrumb }
     }
     
-    private func setActiveTabLoading(_ isLoading: Bool) {
-        switch state.bindings.searchMode {
-        case .rooms:
-            state.isLoadingRooms = isLoading
-        case .messages:
-            state.isLoadingMessages = isLoading
-        }
+    private func setLoading(_ isLoading: Bool) {
+        state.isLoadingPeople = isLoading
+        state.isLoadingRooms = isLoading
+        state.isLoadingMessages = isLoading
     }
     
     private func updateRooms(with summaries: [RoomSummary]) {

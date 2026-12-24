@@ -11,11 +11,13 @@ import SwiftUI
 struct SearchScreenCoordinatorParameters {
     let roomSummaryProvider: RoomSummaryProviderProtocol
     let userSession: UserSessionProtocol
+    let userDiscoveryService: UserDiscoveryServiceProtocol
     let userIndicatorController: UserIndicatorControllerProtocol
 }
 
 enum SearchScreenCoordinatorAction {
     case presentRoom(roomID: String, eventID: String?)
+    case presentUserProfile(userID: String)
     case cancel
 }
 
@@ -32,6 +34,7 @@ final class SearchScreenCoordinator: CoordinatorProtocol {
     init(parameters: SearchScreenCoordinatorParameters) {
         viewModel = SearchScreenViewModel(roomSummaryProvider: parameters.roomSummaryProvider,
                                           userSession: parameters.userSession,
+                                          userDiscoveryService: parameters.userDiscoveryService,
                                           userIndicatorController: parameters.userIndicatorController)
     }
     
@@ -41,6 +44,8 @@ final class SearchScreenCoordinator: CoordinatorProtocol {
             switch action {
             case .presentRoom(let roomID, let eventID):
                 actionsSubject.send(.presentRoom(roomID: roomID, eventID: eventID))
+            case .presentUserProfile(let userID):
+                actionsSubject.send(.presentUserProfile(userID: userID))
             case .cancel:
                 actionsSubject.send(.cancel)
             }

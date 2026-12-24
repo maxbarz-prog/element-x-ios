@@ -16,7 +16,7 @@ struct SearchScreen: View {
     
     @FocusState private var isSearchFieldFocused: Bool
     /// The result highlighted for hardware keyboard selection (arrow keys + return). Holds the id of a
-    /// room or a message depending on the active tab.
+    /// person, a room or a message.
     @State private var selectedID: String?
     /// The selection is only meaningful with a hardware keyboard, so don't highlight anything otherwise.
     @State private var isHardwareKeyboardConnected = false
@@ -24,16 +24,13 @@ struct SearchScreen: View {
     @State private var isPresentingHistoryLimitSheet = false
     
     /// The ids of the rows the user can select, in display order. These are the breadcrumbs
-    /// until a query is entered, after which they're the active tab's results.
+    /// until a query is entered, after which they're the people, rooms and messages found.
     private var selectableIDs: [String] {
         guard context.viewState.isSearching else {
             return context.viewState.breadcrumbs.map(\.id)
         }
         
-        return switch context.viewState.bindings.searchMode {
-        case .rooms: context.viewState.rooms.map(\.id)
-        case .messages: context.viewState.messages.map(\.id)
-        }
+        return context.viewState.people.map(\.id) + context.viewState.rooms.map(\.id) + context.viewState.messages.map(\.id)
     }
     
     var body: some View {
@@ -47,45 +44,25 @@ struct SearchScreen: View {
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)
             
-            // There's nothing to switch between until the user searches for something.
-            if context.viewState.isSearching {
-                Picker(L10n.actionSearch, selection: $context.searchMode) {
-                    ForEach(SearchScreenMode.allCases) { mode in
-                        Text(mode.title).tag(mode)
-                    }
-                }
-                .pickerStyle(.segmented)
-                .padding(.horizontal, 16)
-                .padding(.bottom, 8)
+            if context.viewState.hasResults, context.viewState.isSearching {
+                resultsList
+            } else if context.viewState.isLoading, context.viewState.isSearching {
+                loadingState
+            } else {
+                emptyState
             }
             
-            switch context.viewState.bindings.searchMode {
-            case .rooms:
-                if context.viewState.rooms.isEmpty {
-                    if context.viewState.isLoadingRooms {
-                        loadingState
-                    } else {
-                        emptyState
-                    }
+            // Dismissing the search field (the tab bar's close button, or Cancel on iOS 18) returns to the chat list.
+            SearchDismissalObserver {
+                if #available(iOS 26, *) {
+                    context.send(viewAction: .cancel)
                 } else {
-                    roomList
-                }
-            case .messages:
-                if context.viewState.messages.isEmpty {
-                    if context.viewState.isLoadingMessages || context.viewState.isSearchPending {
-                        loadingState
-                    } else {
-                        emptyState
+                    // Switching tabs mid-dismissal hides the tab bar on iOS 18, so let the field's animation finish first.
+                    Task {
+                        try? await Task.sleep(for: .milliseconds(400))
+                        context.send(viewAction: .cancel)
                     }
-                } else {
-                    messagesList
                 }
-            }
-            
-            // Dismissing the search field (the tab bar's close button) leaves the tab.
-            // Not on iOS 18: there's no close button and switching tabs mid-dismissal hides the tab bar.
-            if #available(iOS 26, *) {
-                SearchDismissalObserver { context.send(viewAction: .cancel) }
             }
         }
         .frame(maxHeight: .infinity, alignment: .top)
@@ -94,7 +71,6 @@ struct SearchScreen: View {
         .searchFocused($isSearchFieldFocused)
         .autocorrectionDisabled(true)
         .scrollDismissesKeyboard(.immediately)
-        .background(tabShortcuts)
         .onSubmit(of: .search) {
             context.send(viewAction: .submitQuery)
             // A software keyboard's submit/search button just dismisses; only a hardware return selects.
@@ -131,10 +107,6 @@ struct SearchScreen: View {
         .onChange(of: selectableIDs.first) {
             selectedID = selectableIDs.first
         }
-        // Reset the selection to the top when switching tabs.
-        .onChange(of: context.viewState.bindings.searchMode) {
-            selectedID = selectableIDs.first
-        }
         .sheet(isPresented: $isPresentingHistoryLimitSheet) {
             SearchScreenHistoryLimitSheet()
         }
@@ -142,15 +114,8 @@ struct SearchScreen: View {
     
     @ViewBuilder
     private var emptyState: some View {
-        if context.viewState.isSearching, context.viewState.bindings.searchMode == .messages {
+        if context.viewState.isSearching {
             SearchScreenMessagesNoResultsView(query: context.searchQuery) { isPresentingHistoryLimitSheet = true }
-        } else if context.viewState.isSearching {
-            TitleAndIcon(title: L10n.commonNoResults,
-                         subtitle: L10n.screenSearchNoResultsMessage(context.searchQuery),
-                         icon: \.search,
-                         iconStyle: .defaultSolid)
-                .frame(maxWidth: .infinity)
-                .padding(40)
         } else if !context.viewState.breadcrumbs.isEmpty {
             breadcrumbsList
         } else {
@@ -169,35 +134,57 @@ struct SearchScreen: View {
             .padding(40)
     }
     
-    private var roomList: some View {
+    private var resultsList: some View {
         List {
-            ForEach(context.viewState.rooms) { room in
-                SearchScreenRoomCell(room: room,
-                                     context: context,
-                                     isSelected: isHardwareKeyboardConnected && selectedID == room.id)
-                    .onAppear {
-                        if room == context.viewState.rooms.first {
-                            context.send(viewAction: .reachedTop)
-                        } else if room == context.viewState.rooms.last {
-                            context.send(viewAction: .reachedBottom)
-                        }
+            if !context.viewState.people.isEmpty {
+                Section {
+                    ForEach(context.viewState.people) { user in
+                        SearchScreenUserCell(user: user,
+                                             context: context,
+                                             isSelected: isHardwareKeyboardConnected && selectedID == user.id)
                     }
+                } header: {
+                    Text(L10n.commonPeople)
+                        .compoundListSectionHeader()
+                }
             }
-        }
-        .compoundList(.plain)
-    }
-    
-    private var messagesList: some View {
-        List {
-            ForEach(context.viewState.messages) { message in
-                SearchScreenMessageCell(message: message,
-                                        context: context,
-                                        isSelected: isHardwareKeyboardConnected && selectedID == message.id)
-                    .onAppear {
-                        if message == context.viewState.messages.last {
-                            context.send(viewAction: .reachedBottom)
-                        }
+            
+            if !context.viewState.rooms.isEmpty {
+                Section {
+                    ForEach(context.viewState.rooms) { room in
+                        SearchScreenRoomCell(room: room,
+                                             context: context,
+                                             isSelected: isHardwareKeyboardConnected && selectedID == room.id)
+                            .onAppear {
+                                if room == context.viewState.rooms.first {
+                                    context.send(viewAction: .reachedTop)
+                                } else if room == context.viewState.rooms.last {
+                                    context.send(viewAction: .reachedBottom)
+                                }
+                            }
                     }
+                } header: {
+                    Text(L10n.screenSearchTabChats)
+                        .compoundListSectionHeader()
+                }
+            }
+            
+            if !context.viewState.messages.isEmpty {
+                Section {
+                    ForEach(context.viewState.messages) { message in
+                        SearchScreenMessageCell(message: message,
+                                                context: context,
+                                                isSelected: isHardwareKeyboardConnected && selectedID == message.id)
+                            .onAppear {
+                                if message == context.viewState.messages.last {
+                                    context.send(viewAction: .reachedLastMessage)
+                                }
+                            }
+                    }
+                } header: {
+                    Text(L10n.screenSearchTabMessages)
+                        .compoundListSectionHeader()
+                }
             }
         }
         .compoundList(.plain)
@@ -237,15 +224,6 @@ struct SearchScreen: View {
         .compoundList(.plain)
     }
     
-    /// Hidden buttons that switch tabs via ⌘1/⌘2, the common shortcut for jumping to tab N.
-    private var tabShortcuts: some View {
-        ForEach(Array(SearchScreenMode.allCases.enumerated()), id: \.element) { index, mode in
-            Button("") { context.searchMode = mode }
-                .keyboardShortcut(KeyEquivalent(Character("\(index + 1)")), modifiers: .command)
-                .hidden()
-        }
-    }
-    
     private func moveSelection(backwards: Bool) {
         let ids = selectableIDs
         guard let selectedID,
@@ -276,11 +254,11 @@ struct SearchScreen: View {
             return
         }
         
-        switch context.viewState.bindings.searchMode {
-        case .rooms:
+        if context.viewState.people.contains(where: { $0.id == selectedID }) {
+            context.send(viewAction: .selectUser(userID: selectedID))
+        } else if context.viewState.rooms.contains(where: { $0.id == selectedID }) {
             context.send(viewAction: .selectRoom(roomID: selectedID))
-        case .messages:
-            guard let message = context.viewState.messages.first(where: { $0.id == selectedID }) else { return }
+        } else if let message = context.viewState.messages.first(where: { $0.id == selectedID }) {
             context.send(viewAction: .selectMessage(roomID: message.roomID, eventID: message.id))
         }
     }
@@ -357,6 +335,54 @@ private struct SearchScreenRoomCell: View {
             RoomAvatarImage(avatar: room.avatar,
                             avatarSize: .room(on: avatarSize),
                             mediaProvider: context.mediaProvider)
+                .dynamicTypeSize(dynamicTypeSize < .accessibility1 ? dynamicTypeSize : .accessibility1)
+                .accessibilityHidden(true)
+        }
+    }
+}
+
+private struct SearchScreenUserCell: View {
+    let user: UserProfile
+    let context: SearchScreenViewModel.Context
+    let isSelected: Bool
+    
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    
+    var body: some View {
+        Button {
+            context.send(viewAction: .selectUser(userID: user.id))
+        } label: {
+            HStack(spacing: 16) {
+                avatar
+                
+                ZStack(alignment: .leading) {
+                    SearchScreenRowHeightPlaceholder()
+                    
+                    // People without a name aren't listed, Freeway never shows a user ID.
+                    Text(user.displayName ?? "")
+                        .font(.compound.bodyLGSemibold)
+                        .foregroundStyle(.compound.textPrimary)
+                        .lineLimit(1)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+        }
+        .buttonStyle(SearchScreenRoomCellButtonStyle(isSelected: isSelected))
+        .listRowInsets(.init())
+        .listRowSeparator(.hidden)
+        .rowDivider()
+    }
+    
+    @ViewBuilder
+    private var avatar: some View {
+        if dynamicTypeSize < .accessibility3 {
+            LoadableAvatarImage(url: user.avatarURL,
+                                name: user.displayName,
+                                contentID: user.id,
+                                avatarSize: .user(on: .search),
+                                mediaProvider: context.mediaProvider)
                 .dynamicTypeSize(dynamicTypeSize < .accessibility1 ? dynamicTypeSize : .accessibility1)
                 .accessibilityHidden(true)
         }
@@ -641,25 +667,23 @@ private final class KeyNavigatingSearchTextField: UISearchTextField {
 struct SearchScreen_Previews: PreviewProvider, TestablePreview {
     static let emptyViewModel = SearchScreenViewModel(roomSummaryProvider: RoomSummaryProviderMock(.init(state: .loaded([]))),
                                                       userSession: UserSessionMock(.init(clientProxy: makeClientProxy())),
+                                                      userDiscoveryService: makeUserDiscoveryService(),
                                                       userIndicatorController: UserIndicatorControllerMock())
     static let noResultsViewModel = SearchScreenViewModel(roomSummaryProvider: RoomSummaryProviderMock(.init(state: .loaded([]))),
                                                           userSession: UserSessionMock(.init(clientProxy: makeClientProxy())),
+                                                          userDiscoveryService: makeUserDiscoveryService(),
                                                           userIndicatorController: UserIndicatorControllerMock(),
                                                           initialSearchQuery: "John Doe")
-    static let roomsViewModel = SearchScreenViewModel(roomSummaryProvider: RoomSummaryProviderMock(.init(state: .loaded(.mockRooms))),
-                                                      userSession: UserSessionMock(.init(clientProxy: makeClientProxy())),
-                                                      userIndicatorController: UserIndicatorControllerMock(),
-                                                      initialSearchQuery: "Foundation")
-    static let messagesViewModel = SearchScreenViewModel(roomSummaryProvider: RoomSummaryProviderMock(.init(state: .loaded([]))),
-                                                         userSession: UserSessionMock(.init(clientProxy: makeClientProxy(searchService: makeSearchService(results: .mockResults)))),
-                                                         userIndicatorController: UserIndicatorControllerMock(),
-                                                         initialSearchQuery: "Foundation",
-                                                         initialSearchMode: .messages)
-    static let loadingMessagesViewModel = SearchScreenViewModel(roomSummaryProvider: RoomSummaryProviderMock(.init(state: .loaded([]))),
-                                                                userSession: UserSessionMock(.init(clientProxy: makeClientProxy(searchService: makeSearchService(paginationState: .loading)))),
-                                                                userIndicatorController: UserIndicatorControllerMock(),
-                                                                initialSearchQuery: "Foundation",
-                                                                initialSearchMode: .messages)
+    static let resultsViewModel = SearchScreenViewModel(roomSummaryProvider: RoomSummaryProviderMock(.init(state: .loaded(.mockRooms))),
+                                                        userSession: UserSessionMock(.init(clientProxy: makeClientProxy(searchService: makeSearchService(results: .mockResults)))),
+                                                        userDiscoveryService: makeUserDiscoveryService(people: [.mockAlice, .mockBob]),
+                                                        userIndicatorController: UserIndicatorControllerMock(),
+                                                        initialSearchQuery: "Foundation")
+    static let loadingViewModel = SearchScreenViewModel(roomSummaryProvider: RoomSummaryProviderMock(.init(state: .loaded([]))),
+                                                        userSession: UserSessionMock(.init(clientProxy: makeClientProxy(searchService: makeSearchService(paginationState: .loading)))),
+                                                        userDiscoveryService: makeUserDiscoveryService(),
+                                                        userIndicatorController: UserIndicatorControllerMock(),
+                                                        initialSearchQuery: "Foundation")
     
     static let breadcrumbsViewModel = SearchScreenViewModel(roomSummaryProvider: RoomSummaryProviderMock(.init(state: .loaded([]))),
                                                             userSession: UserSessionMock(.init(clientProxy: makeClientProxy(),
@@ -668,6 +692,7 @@ struct SearchScreen_Previews: PreviewProvider, TestablePreview {
                                                                                                                                             .room(roomID: "!room5:matrix.org"),
                                                                                                                                             .query("Element HR"),
                                                                                                                                             .query("Alice")]))),
+                                                            userDiscoveryService: makeUserDiscoveryService(),
                                                             userIndicatorController: UserIndicatorControllerMock())
     
     static var previews: some View {
@@ -687,19 +712,14 @@ struct SearchScreen_Previews: PreviewProvider, TestablePreview {
         .previewDisplayName("No results")
         
         ElementNavigationStack {
-            SearchScreen(context: roomsViewModel.context)
+            SearchScreen(context: resultsViewModel.context)
         }
-        .previewDisplayName("Rooms")
+        .previewDisplayName("Results")
         
         ElementNavigationStack {
-            SearchScreen(context: messagesViewModel.context)
+            SearchScreen(context: loadingViewModel.context)
         }
-        .previewDisplayName("Messages")
-        
-        ElementNavigationStack {
-            SearchScreen(context: loadingMessagesViewModel.context)
-        }
-        .previewDisplayName("Loading messages")
+        .previewDisplayName("Loading")
     }
     
     private static func makeSearchService(results: [SearchServiceResult] = [], paginationState: SearchServicePaginationState = .idle(endReached: true)) -> SearchServiceProxyMock {
@@ -707,6 +727,12 @@ struct SearchScreen_Previews: PreviewProvider, TestablePreview {
         mock.underlyingResultsPublisher = CurrentValueSubject<[SearchServiceResult], Never>(results).asCurrentValuePublisher()
         mock.underlyingPaginationStatePublisher = CurrentValueSubject(paginationState).asCurrentValuePublisher()
         mock.setQueryReturnValue = .success(())
+        return mock
+    }
+    
+    private static func makeUserDiscoveryService(people: [UserProfile] = []) -> UserDiscoveryServiceMock {
+        let mock = UserDiscoveryServiceMock()
+        mock.searchProfilesWithReturnValue = .success(people)
         return mock
     }
     

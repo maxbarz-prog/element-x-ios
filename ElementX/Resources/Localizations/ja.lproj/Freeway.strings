@@ -35,3 +35,10 @@
 "freeway_contact_link_copy" = "リンクをコピー";
 "freeway_contact_link_copied" = "コピーしました";
 "freeway_contact_link_paste" = "リンクを貼り付け";
+"freeway_dictation_tidying" = "整えています…";
+"freeway_a11y_dictate_message" = "メッセージを音声入力";
+"freeway_a11y_stop_dictation" = "音声入力を停止";
+"freeway_location_title" = "位置情報";
+"freeway_location_share_title" = "現在地を共有しますか？";
+"freeway_location_finding" = "現在地を取得しています…";
+"freeway_location_accuracy" = "誤差 約%1$@";

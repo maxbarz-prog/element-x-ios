@@ -35,3 +35,10 @@
 "freeway_contact_link_copy" = "نسخ الرابط";
 "freeway_contact_link_copied" = "تم النسخ";
 "freeway_contact_link_paste" = "لصق رابط";
+"freeway_dictation_tidying" = "جارٍ التنسيق…";
+"freeway_a11y_dictate_message" = "إملاء رسالة";
+"freeway_a11y_stop_dictation" = "إيقاف الإملاء";
+"freeway_location_title" = "الموقع";
+"freeway_location_share_title" = "هل تريد مشاركة موقعك الحالي؟";
+"freeway_location_finding" = "جارٍ تحديد موقعك…";
+"freeway_location_accuracy" = "الدقة نحو %1$@";

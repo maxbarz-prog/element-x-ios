@@ -35,3 +35,10 @@
 "freeway_contact_link_copy" = "Copiar enlace";
 "freeway_contact_link_copied" = "Copiado";
 "freeway_contact_link_paste" = "Pegar un enlace";
+"freeway_dictation_tidying" = "Puliendo…";
+"freeway_a11y_dictate_message" = "Dictar mensaje";
+"freeway_a11y_stop_dictation" = "Detener dictado";
+"freeway_location_title" = "Ubicación";
+"freeway_location_share_title" = "¿Compartir tu ubicación actual?";
+"freeway_location_finding" = "Buscando tu ubicación…";
+"freeway_location_accuracy" = "Precisión de unos %1$@";

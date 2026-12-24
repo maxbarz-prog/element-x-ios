@@ -35,3 +35,10 @@
 "freeway_contact_link_copy" = "Копировать ссылку";
 "freeway_contact_link_copied" = "Скопировано";
 "freeway_contact_link_paste" = "Вставить ссылку";
+"freeway_dictation_tidying" = "Привожу в порядок…";
+"freeway_a11y_dictate_message" = "Надиктовать сообщение";
+"freeway_a11y_stop_dictation" = "Остановить диктовку";
+"freeway_location_title" = "Местоположение";
+"freeway_location_share_title" = "Поделиться текущим местоположением?";
+"freeway_location_finding" = "Определяем ваше местоположение…";
+"freeway_location_accuracy" = "Точность около %1$@";

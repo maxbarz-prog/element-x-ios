@@ -167,8 +167,7 @@ struct HomeScreenRoomCell: View {
     
     /// The latest event, or the last real message when that event is only a notice like "You accepted the invite".
     private var previewSource: AttributedString? {
-        guard room.lastMessageIsChatChange, let roomID = room.roomID else { return room.lastMessage }
-        return FreewayLatestMessages.shared.message(in: roomID).map(AttributedString.init)
+        room.freewayPreviewSource
     }
     
     private var lastMessage: some View {
@@ -216,10 +215,7 @@ struct HomeScreenRoomCell: View {
     
     /// The preview as plain text, split into a leading "Name: " (shown in group chats) and the message itself.
     private var previewParts: (prefix: String, text: String) {
-        guard let lastMessage = previewSource, room.lastMessageState == nil, !room.isTombstoned else { return ("", "") }
-        let plain = String(lastMessage.characters)
-        guard !room.isDirect, let separator = plain.range(of: ": ") else { return ("", plain) }
-        return (String(plain[..<separator.upperBound]), String(plain[separator.upperBound...]))
+        room.freewayPreviewParts(of: previewSource)
     }
     
     private var previewSenderPrefix: String {

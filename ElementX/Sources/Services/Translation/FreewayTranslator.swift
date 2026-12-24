@@ -123,8 +123,27 @@ final class FreewayTranslator {
         }
     }
     
+    private nonisolated struct BatchRequestBody: Encodable {
+        let items: [RequestBody]
+    }
+    
+    /// One result per requested item, in the same order; `nil` where that item couldn't be translated.
+    private nonisolated struct BatchResponseBody: Decodable {
+        let results: [ResponseBody?]
+    }
+    
+    private nonisolated enum BatchOutcome {
+        case results([FreewayTranslation?])
+        /// The service doesn't offer batches yet, so each message is fetched on its own.
+        case unavailable
+        case failed
+    }
+    
     private static let serviceBaseURL = "https://chat.freewaychat.com/translate/v1"
     private static let serviceURL = URL(string: "\(serviceBaseURL)/translate")
+    private static let batchServiceURL = URL(string: "\(serviceBaseURL)/translate/batch")
+    private static let maximumBatchSize = 50
+    private static let batchUnavailableRecheckInterval: TimeInterval = 15 * 60
     
     private nonisolated struct LanguageBody: Encodable {
         let language: String
@@ -168,6 +187,10 @@ final class FreewayTranslator {
     }
     @ObservationIgnored private var inFlight = [Key: Task<FreewayTranslation?, Never>]()
     @ObservationIgnored private var lastFailure: Date?
+    /// Texts found to be in the reader's language already, so prefetching doesn't run language detection on them again.
+    @ObservationIgnored private var knownNative = Set<Key>()
+    /// When the service last answered that it has no batch endpoint.
+    @ObservationIgnored private var batchUnavailableSince: Date?
     
     /// What a message view should show for an incoming message right now.
     enum Display: Equatable {
@@ -243,6 +266,43 @@ final class FreewayTranslator {
         return translation
     }
     
+    /// Fetches translations ahead of time, in the reader's chosen language and engine, so the messages show translated when they appear.
+    func prefetch(_ texts: [String]) {
+        let defaults = UserDefaults.standard
+        let stored = defaults.string(forKey: FreewayTranslationSettings.languageKey) ?? FreewayTranslationSettings.automaticLanguage
+        let engine = defaults.string(forKey: FreewayTranslationSettings.engineKey) ?? FreewayTranslationEngine.standard.rawValue
+        prefetch(texts, into: FreewayTranslationSettings.targetLanguage(stored: stored), engine: engine)
+    }
+    
+    /// Fetches translations for many messages in as few requests as possible, so they arrive together.
+    ///
+    /// Texts already translated, on the way, recently failed or not worth translating are skipped. Finished
+    /// translations land in the same place as ``translate(_:into:engine:)``'s, and a `translate` call for a text
+    /// that is being prefetched waits for the batch instead of asking again. List the most important texts first.
+    func prefetch(_ texts: [String], into language: String, engine: String) {
+        guard accessToken != nil, Self.batchServiceURL != nil else { return }
+        if let batchUnavailableSince, Date.now.timeIntervalSince(batchUnavailableSince) < Self.batchUnavailableRecheckInterval { return }
+        if let lastFailure, Date.now.timeIntervalSince(lastFailure) < Self.retryDelayAfterFailure { return }
+        
+        var keys = [Key]()
+        var seen = Set<Key>()
+        for text in texts where Self.isTranslatable(text) {
+            let key = Key(text: text, language: language, engine: engine)
+            guard cache[key] == nil, inFlight[key] == nil, !knownNative.contains(key), seen.insert(key).inserted else { continue }
+            if let failed = failedAt[key], Date.now.timeIntervalSince(failed) < Self.retryFailedAfter { continue }
+            // Same rule as the views: text clearly in the reader's language is never sent.
+            guard Self.isForeign(text, to: language) != false else {
+                knownNative.insert(key)
+                continue
+            }
+            keys.append(key)
+        }
+        
+        for start in stride(from: 0, to: keys.count, by: Self.maximumBatchSize) {
+            requestBatch(Array(keys[start..<min(start + Self.maximumBatchSize, keys.count)]))
+        }
+    }
+    
     /// Tells the service which language this user reads in, so messages sent to them are translated before they open the chat.
     func registerReadingLanguage() {
         let stored = UserDefaults.standard.string(forKey: FreewayTranslationSettings.languageKey) ?? FreewayTranslationSettings.automaticLanguage
@@ -271,6 +331,87 @@ final class FreewayTranslator {
         request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
         request.httpBody = try? JSONEncoder().encode(body)
         _ = try? await URLSession.shared.data(for: request)
+    }
+    
+    /// Sends one batch request and registers each of its texts as in flight until the answer is stored.
+    private func requestBatch(_ keys: [Key]) {
+        let batch = Task { await requestBatchOutcome(keys) }
+        let tasks: [Task<FreewayTranslation?, Never>] = keys.enumerated().map { index, key in
+            Task { () -> FreewayTranslation? in
+                switch await batch.value {
+                case .results(let results):
+                    return index < results.count ? results[index] : nil
+                case .unavailable:
+                    return await request(key)
+                case .failed:
+                    return nil
+                }
+            }
+        }
+        for (key, task) in zip(keys, tasks) {
+            inFlight[key] = task
+        }
+        
+        Task {
+            var translations = [Key: FreewayTranslation]()
+            var failures = [Key]()
+            for (key, task) in zip(keys, tasks) {
+                if let translation = await task.value {
+                    translations[key] = translation
+                } else {
+                    failures.append(key)
+                }
+                inFlight[key] = nil
+            }
+            
+            // Stored in one go, so the views waiting on these messages update together.
+            if !translations.isEmpty {
+                cache.merge(translations) { _, new in new }
+                failedAt = failedAt.filter { translations[$0.key] == nil }
+                scheduleSave()
+            }
+            if !failures.isEmpty {
+                let now = Date.now
+                failedAt.merge(failures.map { ($0, now) }) { _, new in new }
+            }
+            if case .failed = await batch.value {
+                lastFailure = .now
+            }
+        }
+    }
+    
+    private func requestBatchOutcome(_ keys: [Key]) async -> BatchOutcome {
+        guard let url = Self.batchServiceURL, let accessToken else { return .failed }
+        
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        // A batch takes longer than one message, but the reader still shouldn't wait on it forever.
+        request.timeoutInterval = 30
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
+        
+        do {
+            let items = keys.map { RequestBody(text: $0.text, target: $0.language) }
+            request.httpBody = try JSONEncoder().encode(BatchRequestBody(items: items))
+            let (data, response) = try await URLSession.shared.data(for: request)
+            let statusCode = (response as? HTTPURLResponse)?.statusCode
+            if statusCode == 404 {
+                MXLog.info("Translation service has no batch endpoint; translating messages one at a time.")
+                batchUnavailableSince = .now
+                return .unavailable
+            }
+            guard statusCode == 200 else {
+                MXLog.error("Translation service returned an error for a batch.")
+                return .failed
+            }
+            let body = try JSONDecoder().decode(BatchResponseBody.self, from: data)
+            return .results(body.results.map { result in
+                result.map { FreewayTranslation(text: $0.translation, isSameLanguage: $0.sameLanguage ?? false) }
+            })
+        } catch {
+            MXLog.error("Translation batch request failed: \(error)")
+            return .failed
+        }
     }
     
     /// Writes the saved translations shortly after the last change, so a burst of new ones costs a single write.

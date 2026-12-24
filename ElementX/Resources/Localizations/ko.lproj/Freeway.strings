@@ -35,3 +35,10 @@
 "freeway_contact_link_copy" = "링크 복사";
 "freeway_contact_link_copied" = "복사됨";
 "freeway_contact_link_paste" = "링크 붙여넣기";
+"freeway_dictation_tidying" = "다듬는 중…";
+"freeway_a11y_dictate_message" = "메시지 받아쓰기";
+"freeway_a11y_stop_dictation" = "받아쓰기 중지";
+"freeway_location_title" = "위치";
+"freeway_location_share_title" = "현재 위치를 공유할까요?";
+"freeway_location_finding" = "위치를 찾는 중…";
+"freeway_location_accuracy" = "오차 약 %1$@";

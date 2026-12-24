@@ -13,6 +13,7 @@ import Testing
 struct SearchScreenViewModelTests {
     let viewModel: SearchScreenViewModelProtocol
     let searchService: SearchServiceProxyMock
+    let userDiscoveryService: UserDiscoveryServiceMock
     let userIndicatorController: UserIndicatorControllerMock
     let userSettings: UserSettings
     /// The rooms known to the client, empty until the room list loads.
@@ -37,6 +38,9 @@ struct SearchScreenViewModelTests {
             return .success(())
         }
         
+        userDiscoveryService = UserDiscoveryServiceMock()
+        userDiscoveryService.searchProfilesWithReturnValue = .success([.mockAlice, .init(userID: "@nameless:matrix.org")])
+        
         userIndicatorController = UserIndicatorControllerMock()
         userIndicatorController.submitIndicatorDelayClosure = { [submitIndicatorSubject] _, _ in
             submitIndicatorSubject.send(())
@@ -58,6 +62,7 @@ struct SearchScreenViewModelTests {
         
         viewModel = SearchScreenViewModel(roomSummaryProvider: RoomSummaryProviderMock(.init(state: .loaded(.mockRooms))),
                                           userSession: UserSessionMock(.init(clientProxy: clientProxy, userSettings: userSettings)),
+                                          userDiscoveryService: userDiscoveryService,
                                           userIndicatorController: userIndicatorController)
     }
     
@@ -66,15 +71,11 @@ struct SearchScreenViewModelTests {
         let deferred = deferFulfillment(context.observe(\.viewState.rooms)) { $0.count == 1 }
         context.searchQuery = "Second"
         try await deferred.fulfill()
-        
-        // The rooms tab must not trigger the slow message search.
-        #expect(!searchService.setQueryCalled)
     }
     
     @Test
     func messageSearch() async throws {
         let deferred = deferFulfillment(setQuerySubject) { $0 == "Foundation" }
-        context.searchMode = .messages
         context.searchQuery = "Foundation"
         try await deferred.fulfill()
         
@@ -82,25 +83,35 @@ struct SearchScreenViewModelTests {
     }
     
     @Test
-    func switchingToMessagesModeIsPendingUntilSearched() async throws {
-        let deferredRooms = deferFulfillment(context.observe(\.viewState.rooms)) { $0.count == 1 }
-        context.searchQuery = "Second"
-        try await deferredRooms.fulfill()
-        #expect(!context.viewState.isSearchPending)
+    func peopleSearchOnlyListsPeopleWithAName() async throws {
+        let deferred = deferFulfillment(context.observe(\.viewState.people)) { !$0.isEmpty }
+        context.searchQuery = "Alice"
+        try await deferred.fulfill()
         
-        // The view model only reacts to the switch asynchronously, so the empty state mustn't flash in the meantime.
-        let deferredSearch = deferFulfillment(setQuerySubject) { $0 == "Second" }
-        context.searchMode = .messages
-        #expect(context.viewState.isSearchPending)
-        try await deferredSearch.fulfill()
-        
-        #expect(!context.viewState.isSearchPending)
+        #expect(userDiscoveryService.searchProfilesWithReceivedSearchQuery == "Alice")
+        #expect(context.viewState.people.map(\.id) == [UserProfile.mockAlice.id])
     }
     
     @Test
-    func openingMessagesTabStartsSearchBackfill() async throws {
+    func personSelection() async throws {
+        let deferred = deferFulfillment(viewModel.actionsPublisher) { action in
+            switch action {
+            case .presentUserProfile(let userID):
+                userID == "@alice:matrix.org"
+            case .presentRoom, .cancel:
+                false
+            }
+        }
+        
+        context.send(viewAction: .selectUser(userID: "@alice:matrix.org"))
+        
+        try await deferred.fulfill()
+    }
+    
+    @Test
+    func appearingStartsSearchBackfill() async throws {
         let deferred = deferFulfillment(startSearchBackfillSubject) { $0 }
-        context.searchMode = .messages
+        context.send(viewAction: .appeared)
         try await deferred.fulfill()
     }
     
@@ -109,7 +120,6 @@ struct SearchScreenViewModelTests {
         searchService.setQueryClosure = { _ in .failure(.sdkError(SearchScreenViewModelTestsError.failed)) }
         
         let deferred = deferFulfillment(submitIndicatorSubject) { _ in true }
-        context.searchMode = .messages
         context.searchQuery = "Foundation"
         try await deferred.fulfill()
         
@@ -122,7 +132,7 @@ struct SearchScreenViewModelTests {
             switch action {
             case .presentRoom(let roomID, _):
                 roomID == "2"
-            case .cancel:
+            case .presentUserProfile, .cancel:
                 false
             }
         }

@@ -13,8 +13,9 @@ struct SearchScreenMessagesNoResultsView: View {
     let onLearnMore: () -> Void
     
     var body: some View {
-        TitleAndIcon(title: L10n.screenSearchMessagesNoResultsTitle,
-                     subtitle: L10n.screenSearchMessagesNoResultsMessage(query),
+        // People and chats are searched too, so this isn't only about messages; the button explains the history window.
+        TitleAndIcon(title: L10n.commonNoResults,
+                     subtitle: L10n.screenSearchNoResultsMessage(query),
                      icon: \.search,
                      iconStyle: .defaultSolid,
                      button: .init(title: L10n.actionLearnMore, action: onLearnMore))

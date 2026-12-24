@@ -9,71 +9,63 @@ import Foundation
 
 enum SearchScreenViewModelAction {
     case presentRoom(roomID: String, eventID: String?)
+    case presentUserProfile(userID: String)
     case cancel
 }
 
-enum SearchScreenMode: CaseIterable, Identifiable {
-    case rooms
-    case messages
-    
-    var id: Self {
-        self
-    }
-    
-    var title: String {
-        switch self {
-        case .rooms: L10n.screenSearchTabChats
-        case .messages: L10n.screenSearchTabMessages
-        }
-    }
-}
-
 struct SearchScreenViewState: BindableState {
+    var people = [UserProfile]()
     var rooms = [SearchScreenRoom]()
     var messages = [SearchScreenMessage]()
     var breadcrumbs = [SearchScreenBreadcrumb]()
+    var isLoadingPeople = false
     var isLoadingRooms = false
     var isLoadingMessages = false
-    /// The query each mode last searched, so switching modes only re-searches when the query changed.
-    var searchedQueries: [SearchScreenMode: String] = [:]
     var bindings: SearchScreenViewStateBindings
     
     var isSearching: Bool {
         !bindings.searchQuery.isEmpty
     }
     
-    /// Whether the current search mode is yet to search the query, e.g. right after switching modes.
-    var isSearchPending: Bool {
-        isSearching && searchedQueries[bindings.searchMode] != bindings.searchQuery
+    /// Whether any section (people, chats or messages) is still searching.
+    var isLoading: Bool {
+        isLoadingPeople || isLoadingRooms || isLoadingMessages
+    }
+    
+    var hasResults: Bool {
+        !people.isEmpty || !rooms.isEmpty || !messages.isEmpty
     }
 }
 
 struct SearchScreenViewStateBindings {
     var searchQuery = ""
-    var searchMode: SearchScreenMode = .rooms
 }
 
 enum SearchScreenViewAction: CustomStringConvertible {
     case appeared
     case submitQuery
+    case selectUser(userID: String)
     case selectRoom(roomID: String)
     case selectMessage(roomID: String, eventID: String)
     case removeBreadcrumb(SearchScreenBreadcrumb)
     case clearBreadcrumbs
     case reachedTop
     case reachedBottom
+    case reachedLastMessage
     case cancel
     
     var description: String {
         switch self {
         case .appeared: "appeared"
         case .submitQuery: "submitQuery"
+        case .selectUser(let userID): "selectUser(\(userID))"
         case .selectRoom(let roomID): "selectRoom(\(roomID))"
         case .selectMessage(let roomID, let eventID): "selectMessage(\(roomID), \(eventID))"
         case .removeBreadcrumb: "removeBreadcrumb"
         case .clearBreadcrumbs: "clearBreadcrumbs"
         case .reachedTop: "reachedTop"
         case .reachedBottom: "reachedBottom"
+        case .reachedLastMessage: "reachedLastMessage"
         case .cancel: "cancel"
         }
     }
@@ -86,15 +78,10 @@ struct SearchScreenRoom: Identifiable, Equatable {
     let avatar: RoomAvatar
     
     init(_ summary: RoomSummary) {
-        let identifier = if summary.isDirect {
-            summary.heroes.first?.id ?? summary.canonicalAlias
-        } else {
-            summary.canonicalAlias
-        }
-        
         id = summary.id
         title = summary.name
-        description = identifier ?? ""
+        // Freeway never shows a user ID, so a DM has no second line.
+        description = summary.isDirect ? "" : summary.canonicalAlias ?? ""
         avatar = summary.avatar
     }
 }

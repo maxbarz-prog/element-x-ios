@@ -35,3 +35,10 @@
 "freeway_contact_link_copy" = "Sao chép liên kết";
 "freeway_contact_link_copied" = "Đã sao chép";
 "freeway_contact_link_paste" = "Dán liên kết";
+"freeway_dictation_tidying" = "Đang chỉnh sửa…";
+"freeway_a11y_dictate_message" = "Đọc chính tả tin nhắn";
+"freeway_a11y_stop_dictation" = "Dừng đọc chính tả";
+"freeway_location_title" = "Vị trí";
+"freeway_location_share_title" = "Chia sẻ vị trí hiện tại của bạn?";
+"freeway_location_finding" = "Đang tìm vị trí của bạn…";
+"freeway_location_accuracy" = "Chính xác trong khoảng %1$@";

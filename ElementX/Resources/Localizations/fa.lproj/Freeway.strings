@@ -35,3 +35,10 @@
 "freeway_contact_link_copy" = "کپی پیوند";
 "freeway_contact_link_copied" = "کپی شد";
 "freeway_contact_link_paste" = "چسباندن پیوند";
+"freeway_dictation_tidying" = "در حال مرتب‌سازی…";
+"freeway_a11y_dictate_message" = "دیکته کردن پیام";
+"freeway_a11y_stop_dictation" = "توقف دیکته";
+"freeway_location_title" = "موقعیت مکانی";
+"freeway_location_share_title" = "موقعیت فعلی‌تان هم‌رسانی شود؟";
+"freeway_location_finding" = "در حال یافتن موقعیت شما…";
+"freeway_location_accuracy" = "دقت حدود %1$@";

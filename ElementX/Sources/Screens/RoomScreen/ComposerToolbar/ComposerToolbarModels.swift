@@ -53,6 +53,8 @@ enum ComposerToolbarViewAction {
     case selectedSuggestion(_ suggestion: SuggestionItem)
     
     case voiceMessage(ComposerToolbarVoiceMessageAction)
+    /// The microphone button: starts dictating, or finishes.
+    case toggleDictation
     
     case plainComposerTextChanged
     case didToggleFormattingOptions
@@ -85,6 +87,9 @@ struct ComposerToolbarViewState: BindableState {
     var hasStickerPacks = false
     
     var keyCommands: [WysiwygKeyCommand] = []
+    
+    /// Freeway: the microphone button dictates into the composer instead of recording a voice message.
+    var dictationState = FreewayDictationState.unavailable
     
     var bindings: ComposerToolbarViewStateBindings
     

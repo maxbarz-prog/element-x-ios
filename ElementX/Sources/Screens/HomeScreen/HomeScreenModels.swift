@@ -247,6 +247,20 @@ struct HomeScreenRoom: Identifiable, Equatable {
         }
     }
     
+    /// The latest event, or the last real message when that event is only a notice like "You accepted the invite".
+    var freewayPreviewSource: AttributedString? {
+        guard lastMessageIsChatChange, let roomID else { return lastMessage }
+        return FreewayLatestMessages.shared.message(in: roomID).map(AttributedString.init)
+    }
+    
+    /// A preview as plain text, split into a leading "Name: " (shown in group chats) and the message itself, which is what gets translated.
+    func freewayPreviewParts(of preview: AttributedString?) -> (prefix: String, text: String) {
+        guard let preview, lastMessageState == nil, !isTombstoned else { return ("", "") }
+        let plain = String(preview.characters)
+        guard !isDirect, let separator = plain.range(of: ": ") else { return ("", plain) }
+        return (String(plain[..<separator.upperBound]), String(plain[separator.upperBound...]))
+    }
+    
     static func placeholder() -> HomeScreenRoom {
         HomeScreenRoom(id: UUID().uuidString,
                        roomID: nil,

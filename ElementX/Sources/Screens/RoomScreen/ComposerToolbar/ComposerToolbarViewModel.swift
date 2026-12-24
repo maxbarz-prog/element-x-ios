@@ -59,6 +59,12 @@ final class ComposerToolbarViewModel: ComposerToolbarViewModelType, ComposerTool
     
     private var replyLoadingTask: Task<Void, Never>?
     
+    private let dictation: FreewayDictation
+    /// Where the dictated text starts in the plain composer text (in UTF-16 units), and how long it is now.
+    private var dictationRange = NSRange(location: 0, length: 0)
+    private var dictationAddedSpace = false
+    private var dictationTask: Task<Void, Never>?
+    
     init(initialText: String? = nil,
          roomProxy: JoinedRoomProxyProtocol,
          wysiwygViewModel: WysiwygComposerViewModel,
@@ -75,13 +81,14 @@ final class ComposerToolbarViewModel: ComposerToolbarViewModelType, ComposerTool
         self.analyticsService = analyticsService
         self.roomProxy = roomProxy
         draftService = composerDraftService
+        dictation = FreewayDictation()
         
         mentionBuilder = MentionBuilder()
         attributedStringBuilder = AttributedStringBuilder(cacheKey: "Composer", mentionBuilder: mentionBuilder)
         
         super.init(initialViewState: ComposerToolbarViewState(wysiwygViewModel: wysiwygViewModel,
                                                               isRoomEncrypted: roomProxy.infoPublisher.value.isEncrypted,
-                                                              isLocationSharingEnabled: userSettings.account.mapTilerConfiguration.publisher.value.isEnabled,
+                                                              isLocationSharingEnabled: true, // Freeway shares a pin for the phone's maps app, so no map service is needed.
                                                               bindings: .init()),
                    mediaProvider: mediaProvider)
         
@@ -90,6 +97,14 @@ final class ComposerToolbarViewModel: ComposerToolbarViewModelType, ComposerTool
                 self?.process(viewAction: .sendMessage)
             }
         ]
+        
+        state.dictationState = dictation.isAvailable ? .idle : .unavailable
+        dictation.onTranscript = { [weak self] transcript in
+            self?.showDictatedText(transcript)
+        }
+        dictation.onEnded = { [weak self] in
+            self?.finishDictation()
+        }
         
         if let imagePackProvider {
             Task { [weak self] in
@@ -205,9 +220,11 @@ final class ComposerToolbarViewModel: ComposerToolbarViewModelType, ComposerTool
                 wysiwygViewModel.setup()
             }
         case .composerDisappeared:
+            cancelDictation()
             saveDraft()
         case .sendMessage:
             guard !state.sendButtonDisabled else { return }
+            cancelDictation()
             
             switch state.composerMode {
             case .previewVoiceMessage:
@@ -260,6 +277,15 @@ final class ComposerToolbarViewModel: ComposerToolbarViewModelType, ComposerTool
             handleSuggestion(suggestion)
         case .voiceMessage(let voiceMessageAction):
             processVoiceMessageAction(voiceMessageAction)
+        case .toggleDictation:
+            switch state.dictationState {
+            case .idle:
+                startDictation()
+            case .listening:
+                finishDictation()
+            case .tidying, .unavailable:
+                break
+            }
         case .plainComposerTextChanged:
             completionSuggestionService.processTextMessage(state.bindings.plainComposerText.string, selectedRange: context.viewState.bindings.selectedRange)
         case .selectedTextChanged:
@@ -500,6 +526,124 @@ final class ComposerToolbarViewModel: ComposerToolbarViewModelType, ComposerTool
             set(text: "")
             set(mode: .default)
         }
+    }
+    
+    // MARK: - Dictation
+    
+    private func startDictation() {
+        state.dictationState = .listening
+        dictationTask = Task { [weak self] in
+            guard let self else { return }
+            guard await dictation.requestPermissions(), !Task.isCancelled else {
+                state.dictationState = .idle
+                return
+            }
+            
+            // Dictation goes after anything already typed.
+            let text = NSMutableAttributedString(attributedString: state.bindings.plainComposerText)
+            dictationAddedSpace = text.length > 0 && !text.string.hasSuffix(" ") && !text.string.hasSuffix("\n")
+            if dictationAddedSpace {
+                text.append(NSAttributedString(string: " "))
+                state.bindings.plainComposerText = text
+            }
+            dictationRange = NSRange(location: text.length, length: 0)
+            
+            guard dictation.start() else {
+                MXLog.error("Dictation couldn't start.")
+                removeDictationSpace()
+                state.dictationState = .idle
+                return
+            }
+        }
+    }
+    
+    /// Stops listening and has the Freeway service tidy up what was said.
+    private func finishDictation() {
+        guard state.dictationState == .listening else { return }
+        dictationTask?.cancel()
+        dictationTask = nil
+        
+        let transcript = dictation.stop()
+        guard !transcript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            showDictatedText("")
+            removeDictationSpace()
+            state.dictationState = .idle
+            return
+        }
+        
+        showDictatedText(transcript)
+        state.dictationState = .tidying
+        let recentMessages = recentTextMessages()
+        dictationTask = Task { [weak self] in
+            guard let self else { return }
+            // On any failure the raw transcript stays, for the user to edit.
+            let tidied = await dictation.tidy(transcript, context: recentMessages)
+            guard !Task.isCancelled else { return }
+            if let tidied {
+                showDictatedText(tidied)
+            }
+            state.dictationState = .idle
+        }
+    }
+    
+    /// Stops without tidying, e.g. when the message is sent or the composer goes away.
+    private func cancelDictation() {
+        dictationTask?.cancel()
+        dictationTask = nil
+        dictation.stop()
+        if state.dictationState != .unavailable {
+            state.dictationState = .idle
+        }
+    }
+    
+    private func showDictatedText(_ dictatedText: String) {
+        let text = NSMutableAttributedString(attributedString: state.bindings.plainComposerText)
+        let location = min(dictationRange.location, text.length)
+        let length = min(dictationRange.length, text.length - location)
+        text.replaceCharacters(in: NSRange(location: location, length: length), with: NSAttributedString(string: dictatedText))
+        dictationRange = NSRange(location: location, length: (dictatedText as NSString).length)
+        state.bindings.plainComposerText = text
+        state.bindings.selectedRange = NSRange(location: dictationRange.location + dictationRange.length, length: 0)
+    }
+    
+    private func removeDictationSpace() {
+        guard dictationAddedSpace else { return }
+        dictationAddedSpace = false
+        let text = NSMutableAttributedString(attributedString: state.bindings.plainComposerText)
+        let spaceLocation = dictationRange.location - 1
+        guard spaceLocation >= 0, spaceLocation < text.length,
+              text.attributedSubstring(from: NSRange(location: spaceLocation, length: 1)).string == " " else { return }
+        text.deleteCharacters(in: NSRange(location: spaceLocation, length: 1))
+        state.bindings.plainComposerText = text
+        state.bindings.selectedRange = NSRange(location: spaceLocation, length: 0)
+    }
+    
+    /// The last few text messages in this chat, oldest first, which help the Freeway service tidy up a dictated message.
+    private func recentTextMessages() -> [FreewayDictation.ContextMessage] {
+        let messages: [FreewayDictation.ContextMessage] = roomProxy.timeline.timelineItemProvider.itemProxies.compactMap { item in
+            guard case .event(let event) = item,
+                  case .msgLike(let messageLikeContent) = event.content,
+                  case .message(let messageContent) = messageLikeContent.kind else {
+                return nil
+            }
+            
+            let body: String
+            switch messageContent.msgType {
+            case .text(let content):
+                body = content.body
+            case .emote(let content):
+                body = content.body
+            case .notice(let content):
+                body = content.body
+            default:
+                return nil
+            }
+            guard !body.isEmpty else { return nil }
+            
+            let sender = event.sender
+            return FreewayDictation.ContextMessage(sender: sender.disambiguatedDisplayName ?? sender.id, text: body)
+        }
+        return Array(messages.suffix(5))
     }
     
     private func processVoiceMessageAction(_ action: ComposerToolbarVoiceMessageAction) {

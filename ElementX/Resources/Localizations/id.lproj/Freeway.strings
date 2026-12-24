@@ -35,3 +35,10 @@
 "freeway_contact_link_copy" = "Salin tautan";
 "freeway_contact_link_copied" = "Disalin";
 "freeway_contact_link_paste" = "Tempel tautan";
+"freeway_dictation_tidying" = "Merapikan…";
+"freeway_a11y_dictate_message" = "Diktekan pesan";
+"freeway_a11y_stop_dictation" = "Hentikan dikte";
+"freeway_location_title" = "Lokasi";
+"freeway_location_share_title" = "Bagikan lokasi Anda saat ini?";
+"freeway_location_finding" = "Mencari lokasi Anda…";
+"freeway_location_accuracy" = "Akurat hingga sekitar %1$@";

@@ -116,6 +116,7 @@ class UserSessionFlowCoordinator: FlowCoordinatorProtocol {
         if flowParameters.userSession.userSettings.app.globalSearchEnabled {
             let searchCoordinator = SearchScreenCoordinator(parameters: .init(roomSummaryProvider: flowParameters.userSession.clientProxy.globalSearchSummaryProvider,
                                                                               userSession: flowParameters.userSession,
+                                                                              userDiscoveryService: UserDiscoveryService(clientProxy: flowParameters.userSession.clientProxy),
                                                                               userIndicatorController: flowParameters.userIndicatorController))
             let searchStackCoordinator = NavigationStackCoordinator()
             searchStackCoordinator.setRootCoordinator(searchCoordinator)
@@ -342,6 +343,8 @@ class UserSessionFlowCoordinator: FlowCoordinatorProtocol {
                     } else {
                         handleAppRoute(.room(roomID: roomID, via: []), animated: true)
                     }
+                case .presentUserProfile(let userID):
+                    handleAppRoute(.userProfile(userID: userID), animated: true)
                 case .cancel:
                     // The search screen is also dismissed when leaving the tab, ignore it in that case.
                     guard navigationTabCoordinator.selectedTab == .search else { return }

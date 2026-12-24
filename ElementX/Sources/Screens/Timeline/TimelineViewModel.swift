@@ -475,6 +475,8 @@ class TimelineViewModel: TimelineViewModelType, TimelineViewModelProtocol {
                 
                 switch callback {
                 case .updatedTimelineItems(let updatedItems, let isSwitchingTimelines):
+                    // Before the views are built, so their own translation requests find the batch already on its way.
+                    prefetchTranslations(for: updatedItems)
                     buildTimelineViews(timelineItems: updatedItems, isSwitchingTimelines: isSwitchingTimelines)
                     reconcileSelection(with: updatedItems, isSwitchingTimelines: isSwitchingTimelines)
                     prepareIncomingReactionEffects(in: updatedItems)
@@ -907,6 +909,7 @@ class TimelineViewModel: TimelineViewModelType, TimelineViewModelProtocol {
     
     // MARK: - Timeline Item Building
     
+    
     private func buildTimelineViews(timelineItems: [RoomTimelineItemProtocol], isSwitchingTimelines: Bool = false) {
         var timelineItemsDictionary = OrderedDictionary<TimelineItemIdentifier.UniqueID, RoomTimelineItemViewState>()
         
@@ -1180,6 +1183,20 @@ class TimelineViewModel: TimelineViewModelType, TimelineViewModelProtocol {
                                                               type: .toast,
                                                               title: title,
                                                               icon: \.close))
+    }
+}
+
+// MARK: - Freeway translations
+
+private extension TimelineViewModel {
+    /// Fetches the translations of everyone else's loaded text messages in one go, newest first, so they show translated together.
+    func prefetchTranslations(for timelineItems: [RoomTimelineItemProtocol]) {
+        let texts = timelineItems.reversed().compactMap { item -> String? in
+            guard let textItem = item as? TextRoomTimelineItem, !textItem.isOutgoing else { return nil }
+            return textItem.body
+        }
+        guard !texts.isEmpty else { return }
+        FreewayTranslator.shared.prefetch(texts)
     }
 }
 

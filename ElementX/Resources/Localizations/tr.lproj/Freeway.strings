@@ -35,3 +35,10 @@
 "freeway_contact_link_copy" = "Bağlantıyı kopyala";
 "freeway_contact_link_copied" = "Kopyalandı";
 "freeway_contact_link_paste" = "Bağlantı yapıştır";
+"freeway_dictation_tidying" = "Düzenleniyor…";
+"freeway_a11y_dictate_message" = "Mesajı dikte et";
+"freeway_a11y_stop_dictation" = "Dikteyi durdur";
+"freeway_location_title" = "Konum";
+"freeway_location_share_title" = "Mevcut konumunuz paylaşılsın mı?";
+"freeway_location_finding" = "Konumunuz bulunuyor…";
+"freeway_location_accuracy" = "Yaklaşık %1$@ doğrulukla";

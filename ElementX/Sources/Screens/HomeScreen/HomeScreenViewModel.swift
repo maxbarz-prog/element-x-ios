@@ -25,6 +25,13 @@ class HomeScreenViewModel: HomeScreenViewModelType, HomeScreenViewModelProtocol 
     private let roomSummaryProvider: RoomSummaryProviderProtocol?
     /// Chats already being joined automatically, so each invite is only joined once.
     private var autoJoinAttemptedRoomIDs = Set<String>()
+    /// Waits for the chat list to settle before fetching translations for it.
+    private var translationPrefetchTask: Task<Void, Never>?
+    /// The unread state each chat's recent messages were last fetched for, so they're only fetched again when it changes.
+    private var prefetchedUnreadStates = [String: String]()
+    private static let maximumPrefetchedRooms = 50
+    private static let maximumPrefetchedUnreadRooms = 10
+    private static let maximumPrefetchedUnreadMessages = 5
     
     private var actionsSubject: PassthroughSubject<HomeScreenViewModelAction, Never> = .init()
     var actions: AnyPublisher<HomeScreenViewModelAction, Never> {
@@ -461,6 +468,53 @@ class HomeScreenViewModel: HomeScreenViewModelType, HomeScreenViewModelProtocol 
         }
         
         state.rooms = rooms
+        prefetchTranslations(for: rooms)
+    }
+    
+    /// Fetches translations ahead of time for the chat list's previews and the unread messages behind them,
+    /// so neither the list nor a freshly opened chat waits on them.
+    private func prefetchTranslations(for rooms: [HomeScreenRoom]) {
+        translationPrefetchTask?.cancel()
+        translationPrefetchTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(1))
+            guard !Task.isCancelled, let self else { return }
+            
+            let listedRooms = rooms.filter { $0.type == .room }.prefix(Self.maximumPrefetchedRooms)
+            let previews = listedRooms.map { $0.freewayPreviewParts(of: $0.freewayPreviewSource).text }.filter { !$0.isEmpty }
+            FreewayTranslator.shared.prefetch(previews)
+            
+            var unreadRooms = [(roomID: String, limit: Int, state: String)]()
+            for room in listedRooms where room.badges.notificationCount > 0 || room.badges.isDotShown {
+                guard let roomID = room.roomID else { continue }
+                let unreadState = "\(room.badges.notificationCount)|\(room.freewayPreviewParts(of: room.lastMessage).text)"
+                guard prefetchedUnreadStates[roomID] != unreadState else { continue }
+                let limit = min(max(Int(room.badges.notificationCount), 1), Self.maximumPrefetchedUnreadMessages)
+                unreadRooms.append((roomID, limit, unreadState))
+                if unreadRooms.count == Self.maximumPrefetchedUnreadRooms { break }
+            }
+            guard !unreadRooms.isEmpty else { return }
+            
+            let ownUserID = userSession.clientProxy.userID
+            let unreadTexts = await withTaskGroup(of: [String].self) { group in
+                for room in unreadRooms {
+                    group.addTask {
+                        await FreewayLatestMessages.shared.recentIncomingTexts(in: room.roomID, limit: room.limit, excludingSender: ownUserID)
+                    }
+                }
+                var texts = [String]()
+                for await roomTexts in group {
+                    texts += roomTexts
+                }
+                return texts
+            }
+            guard !Task.isCancelled else { return }
+            
+            for room in unreadRooms {
+                prefetchedUnreadStates[room.roomID] = room.state
+            }
+            // Capped like the previews, so one busy list never sends more than a batch of extra texts.
+            FreewayTranslator.shared.prefetch(Array(unreadTexts.prefix(Self.maximumPrefetchedRooms)))
+        }
     }
     
     private func markRoomAsFavourite(_ roomID: String, isFavourite: Bool) async {

@@ -35,3 +35,10 @@
 "freeway_contact_link_copy" = "复制链接";
 "freeway_contact_link_copied" = "已复制";
 "freeway_contact_link_paste" = "粘贴链接";
+"freeway_dictation_tidying" = "正在整理…";
+"freeway_a11y_dictate_message" = "语音输入消息";
+"freeway_a11y_stop_dictation" = "停止语音输入";
+"freeway_location_title" = "位置";
+"freeway_location_share_title" = "要分享你当前的位置吗？";
+"freeway_location_finding" = "正在获取你的位置…";
+"freeway_location_accuracy" = "精确度约 %1$@";

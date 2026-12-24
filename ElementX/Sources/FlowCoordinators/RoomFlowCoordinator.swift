@@ -1172,8 +1172,14 @@ class RoomFlowCoordinator: FlowCoordinatorProtocol {
     private func presentMapNavigator(interactionMode: LocationSharingInteractionMode,
                                      timelineController: TimelineControllerProtocol,
                                      animated: Bool) {
+        // Freeway has no map service: share a pin that opens in the phone's own maps app instead.
+        if interactionMode.isPicker, !userSession.userSettings.account.mapTilerConfiguration.publisher.value.isEnabled {
+            presentFreewayLocationShare(timelineController: timelineController, animated: animated)
+            return
+        }
+
         let stackCoordinator = NavigationStackCoordinator()
-        
+
         let params = LocationSharingScreenCoordinatorParameters(interactionMode: interactionMode,
                                                                 mapURLBuilder: userSession.userSettings.account.mapTilerConfiguration.publisher.value,
                                                                 roomProxy: roomProxy,
@@ -1199,7 +1205,25 @@ class RoomFlowCoordinator: FlowCoordinatorProtocol {
             self?.stateMachine.tryEvent(.dismissMapNavigator)
         }
     }
-    
+
+    private func presentFreewayLocationShare(timelineController: TimelineControllerProtocol, animated: Bool) {
+        let coordinator = FreewayLocationShareScreenCoordinator(timelineController: timelineController,
+                                                                appMediator: flowParameters.appMediator)
+
+        coordinator.actions.sink { [weak self] action in
+            guard let self else { return }
+            switch action {
+            case .close:
+                navigationStackCoordinator.setSheetCoordinator(nil)
+            }
+        }
+        .store(in: &cancellables)
+
+        navigationStackCoordinator.setSheetCoordinator(coordinator, animated: animated) { [weak self] in
+            self?.stateMachine.tryEvent(.dismissMapNavigator)
+        }
+    }
+
     private func presentPollForm(mode: PollFormMode, timelineController: TimelineControllerProtocol) {
         let stackCoordinator = NavigationStackCoordinator()
         let coordinator = PollFormScreenCoordinator(parameters: .init(mode: mode,

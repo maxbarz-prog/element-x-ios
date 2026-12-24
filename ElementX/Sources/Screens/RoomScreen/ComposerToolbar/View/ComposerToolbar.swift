@@ -89,11 +89,21 @@ struct ComposerToolbar: View {
                     ProgressView()
                         .scaledFrame(size: Compound.supportsGlass ? 44 : 36, relativeTo: .compound.headingLG)
                         .scaledPadding(.vertical, trailingButtonVerticalPadding, relativeTo: .compound.headingLG)
+                } else if context.viewState.dictationState == .listening {
+                    dictationButton(isListening: true)
+                        .scaledPadding(.vertical, trailingButtonVerticalPadding, relativeTo: .compound.headingLG)
+                } else if context.viewState.dictationState == .tidying {
+                    dictationTidyingIndicator
                 } else if context.viewState.showSendButton {
                     sendButton
                         .scaledPadding(.vertical, trailingButtonVerticalPadding, relativeTo: .compound.headingLG)
+                } else if context.viewState.dictationState == .idle {
+                    // Freeway: the microphone dictates into the composer instead of recording a voice message.
+                    dictationButton(isListening: false)
+                        .scaledPadding(.vertical, trailingButtonVerticalPadding, relativeTo: .compound.headingLG)
                 } else {
-                    voiceMessageRecordingButton(mode: context.viewState.isVoiceMessageModeActivated ? .recording : .idle)
+                    // Without speech recognition there is no microphone, just the inactive send button.
+                    sendButton
                         .scaledPadding(.vertical, trailingButtonVerticalPadding, relativeTo: .compound.headingLG)
                 }
             }
@@ -258,6 +268,28 @@ struct ComposerToolbar: View {
         }
     }
     
+    // MARK: - Dictation
+    
+    private func dictationButton(isListening: Bool) -> some View {
+        DictationButton(isListening: isListening) {
+            context.send(viewAction: .toggleDictation)
+        }
+    }
+    
+    private var dictationTidyingIndicator: some View {
+        HStack(spacing: 6) {
+            ProgressView()
+            Text(FreewayL10n.dictationTidying)
+                .font(.compound.bodySM)
+                .foregroundStyle(.compound.textSecondary)
+                .lineLimit(1)
+                .fixedSize()
+        }
+        .frame(minHeight: Compound.supportsGlass ? 44 : 36)
+        .scaledPadding(.vertical, trailingButtonVerticalPadding, relativeTo: .compound.headingLG)
+        .accessibilityElement(children: .combine)
+    }
+    
     // MARK: - Voice message
     
     @ViewBuilder
@@ -281,14 +313,6 @@ struct ComposerToolbar: View {
             .disabled(isUploading)
         default:
             EmptyView()
-        }
-    }
-    
-    private func voiceMessageRecordingButton(mode: VoiceMessageRecordingButtonMode) -> some View {
-        VoiceMessageRecordingButton(mode: mode) {
-            context.send(viewAction: .voiceMessage(.startRecording))
-        } stopRecording: {
-            context.send(viewAction: .voiceMessage(.stopRecording))
         }
     }
     

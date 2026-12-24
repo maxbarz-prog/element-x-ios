@@ -35,3 +35,10 @@
 "freeway_contact_link_copy" = "Link kopiëren";
 "freeway_contact_link_copied" = "Gekopieerd";
 "freeway_contact_link_paste" = "Link plakken";
+"freeway_dictation_tidying" = "Bezig met opschonen…";
+"freeway_a11y_dictate_message" = "Bericht dicteren";
+"freeway_a11y_stop_dictation" = "Dicteren stoppen";
+"freeway_location_title" = "Locatie";
+"freeway_location_share_title" = "Je huidige locatie delen?";
+"freeway_location_finding" = "Je locatie wordt bepaald…";
+"freeway_location_accuracy" = "Nauwkeurig tot ongeveer %1$@";
