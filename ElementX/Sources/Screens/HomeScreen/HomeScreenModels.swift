@@ -228,6 +228,8 @@ struct HomeScreenRoom: Identifiable, Equatable {
     let lastMessageState: LastMessageState?
     /// See ``RoomSummary/lastMessageIsChatChange``.
     var lastMessageIsChatChange = false
+    /// See ``RoomSummary/lastMessageIsOwn``.
+    var lastMessageIsOwn = false
     
     let avatar: RoomAvatar
     
@@ -253,9 +255,16 @@ struct HomeScreenRoom: Identifiable, Equatable {
         return FreewayLatestMessages.shared.message(in: roomID).map(AttributedString.init)
     }
     
+    /// Whether the preview is the user's own message, which is shown as written, like in the chat itself.
+    var freewayPreviewIsOwn: Bool {
+        guard lastMessageIsChatChange, let roomID else { return lastMessageIsOwn }
+        return FreewayLatestMessages.shared.isOwnMessage(in: roomID)
+    }
+    
     /// A preview as plain text, split into a leading "Name: " (shown in group chats) and the message itself, which is what gets translated.
+    /// The user's own messages are never translated, so they have no text to translate.
     func freewayPreviewParts(of preview: AttributedString?) -> (prefix: String, text: String) {
-        guard let preview, lastMessageState == nil, !isTombstoned else { return ("", "") }
+        guard let preview, lastMessageState == nil, !isTombstoned, !freewayPreviewIsOwn else { return ("", "") }
         let plain = String(preview.characters)
         guard !isDirect, let separator = plain.range(of: ": ") else { return ("", plain) }
         return (String(plain[..<separator.upperBound]), String(plain[separator.upperBound...]))
@@ -323,6 +332,7 @@ extension HomeScreenRoom {
                   lastMessage: summary.lastMessage,
                   lastMessageState: summary.homeScreenLastMessageState,
                   lastMessageIsChatChange: summary.lastMessageIsChatChange,
+                  lastMessageIsOwn: summary.lastMessageIsOwn,
                   avatar: summary.avatar,
                   statusEmoji: summary.statusEmoji,
                   canonicalAlias: summary.canonicalAlias,

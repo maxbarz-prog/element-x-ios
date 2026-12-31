@@ -11,7 +11,11 @@ import SwiftUI
 final class FreewayLatestMessages {
     static let shared = FreewayLatestMessages()
     
+    /// The signed-in user's ID, to tell their own messages apart: those are shown as written, never translated.
+    @ObservationIgnored var ownUserID: String?
+    
     private var messages = [String: String]()
+    private var ownMessageRoomIDs = Set<String>()
     @ObservationIgnored private var inFlight = Set<String>()
     
     private nonisolated struct MessagesBody: Decodable {
@@ -51,6 +55,11 @@ final class FreewayLatestMessages {
         messages[roomID]
     }
     
+    /// Whether the user sent the chat's last text message, once loaded.
+    func isOwnMessage(in roomID: String) -> Bool {
+        ownMessageRoomIDs.contains(roomID)
+    }
+    
     /// Asks the chat server for the chat's last text message.
     func load(roomID: String) async {
         guard messages[roomID] == nil, !inFlight.contains(roomID),
@@ -72,7 +81,12 @@ final class FreewayLatestMessages {
             return
         }
         // Only text is shown; photos and files keep the notice-free empty preview.
-        if let text = body.chunk.first(where: { Self.textTypes.contains($0.content.msgtype ?? "") })?.content.body {
+        if let event = body.chunk.first(where: { Self.textTypes.contains($0.content.msgtype ?? "") }), let text = event.content.body {
+            if let ownUserID, event.sender == ownUserID {
+                ownMessageRoomIDs.insert(roomID)
+            } else {
+                ownMessageRoomIDs.remove(roomID)
+            }
             messages[roomID] = text
         }
     }

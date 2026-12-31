@@ -319,6 +319,7 @@ class RoomSummaryProvider: RoomSummaryProviderProtocol {
         var lastMessageDate: Date?
         var lastMessageState: RoomSummary.LastMessageState?
         var lastMessageIsChatChange = false
+        var lastMessageIsOwn = false
         
         if let latestRoomMessage = roomDetails.latestEvent {
             switch latestRoomMessage {
@@ -326,6 +327,7 @@ class RoomSummaryProvider: RoomSummaryProviderProtocol {
                 let sender = TimelineItemSender(senderID: senderID, senderProfile: profile)
                 attributedLastMessage = eventStringBuilder.buildAttributedString(for: content, sender: sender, isOutgoing: true)
                 lastMessageDate = Date(timeIntervalSince1970: TimeInterval(timestamp / 1000))
+                lastMessageIsOwn = true
                 
                 switch state {
                 case .isSending:
@@ -345,6 +347,7 @@ class RoomSummaryProvider: RoomSummaryProviderProtocol {
                 let sender = TimelineItemSender(senderID: senderID, senderProfile: profile)
                 attributedLastMessage = eventStringBuilder.buildAttributedString(for: content, sender: sender, isOutgoing: isOwn)
                 lastMessageDate = Date(timeIntervalSince1970: TimeInterval(timestamp / 1000))
+                lastMessageIsOwn = isOwn
             case .remoteInvite(let senderID, let profile):
                 if let senderID {
                     let sender = TimelineItemSender(senderID: senderID, senderProfile: profile)
@@ -393,6 +396,7 @@ class RoomSummaryProvider: RoomSummaryProviderProtocol {
                            lastMessageDate: lastMessageDate,
                            lastMessageState: lastMessageState,
                            lastMessageIsChatChange: lastMessageIsChatChange,
+                           lastMessageIsOwn: lastMessageIsOwn,
                            unreadMessagesCount: UInt(roomInfo.numUnreadMessages),
                            unreadMentionsCount: UInt(roomInfo.numUnreadMentions),
                            unreadNotificationsCount: UInt(roomInfo.numUnreadNotifications),

@@ -45,6 +45,8 @@ nonisolated struct RoomSummary {
     let lastMessageState: LastMessageState?
     /// The latest event is a notice such as "You accepted the invite", not a message, so the chat list looks up the last message instead.
     var lastMessageIsChatChange = false
+    /// The latest event was sent by the user, so the chat list shows it as written rather than translated.
+    var lastMessageIsOwn = false
     let unreadMessagesCount: UInt
     let unreadMentionsCount: UInt
     let unreadNotificationsCount: UInt
