@@ -108,11 +108,12 @@ struct PhotoLibraryPicker: UIViewControllerRepresentable {
             photoLibraryPicker.userIndicatorController.submitIndicator(UserIndicator(id: Self.loadingIndicatorIdentifier,
                                                                                      type: .modal,
                                                                                      title: L10n.commonLoading))
-            defer {
-                photoLibraryPicker.userIndicatorController.retractIndicatorWithId(Self.loadingIndicatorIdentifier)
-            }
-            
             Task {
+                // Kept up until the photos have loaded, so picking one visibly does something (loading can take a few seconds).
+                defer {
+                    photoLibraryPicker.userIndicatorController.retractIndicatorWithId(Self.loadingIndicatorIdentifier)
+                }
+                
                 let selectedURLs = await withTaskGroup { taskGroup in
                     for (index, result) in results.enumerated() {
                         taskGroup.addTask {
