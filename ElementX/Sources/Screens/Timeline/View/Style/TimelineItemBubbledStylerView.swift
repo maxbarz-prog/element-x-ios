@@ -338,9 +338,16 @@ struct TimelineItemBubbledStylerView<Content: View>: View {
     }
 }
 
+/// Freeway: own messages get a soft teal bubble, #D9EEF2 in light mode and #123E49 in dark mode.
+private let freewayOutgoingBubbleColor = Color(UIColor { traitCollection in
+    traitCollection.userInterfaceStyle == .dark
+        ? UIColor(red: 18 / 255, green: 62 / 255, blue: 73 / 255, alpha: 1)
+        : UIColor(red: 217 / 255, green: 238 / 255, blue: 242 / 255, alpha: 1)
+})
+
 private extension EventBasedTimelineItemProtocol {
     var bubbleBackgroundColor: Color? {
-        let defaultColor: Color = isOutgoing ? .compound._bgBubbleOutgoing : .compound._bgBubbleIncoming
+        let defaultColor: Color = isOutgoing ? freewayOutgoingBubbleColor : .compound._bgBubbleIncoming
         
         switch self {
         case is ImageRoomTimelineItem, is VideoRoomTimelineItem:

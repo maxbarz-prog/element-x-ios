@@ -195,6 +195,8 @@ class AppCoordinator: AppCoordinatorProtocol, NotificationManagerDelegate, Secur
         registerBackgroundAppRefresh()
         registerSearchBackfill()
         
+        Task { await FreewayChatBackground.shared.refresh() }
+        
         appSettings.analyticsConsentStatePublisher
             .dropFirst() // Sentry is configured during init; only reconfigure when consent state actually changes
             .sink { [bugReportService, analyticsService, appSettings] _ in
@@ -915,6 +917,8 @@ class AppCoordinator: AppCoordinatorProtocol, NotificationManagerDelegate, Secur
         endActiveBackgroundTask()
         Task {
             await resumeClientServices()
+            // Only asks once a day, which matters when the app stays open for days.
+            await FreewayChatBackground.shared.refresh()
         }
     }
     
